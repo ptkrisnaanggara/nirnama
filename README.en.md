@@ -1,6 +1,6 @@
 # nirnama
 
-**Detect and mask Indonesian personal identifiers in text and logs:** NIK (national ID), NPWP (tax ID), NITKU (business location ID) and mobile numbers.
+**Detect and mask Indonesian personal identifiers in text and logs:** NIK (national ID), NPWP (tax ID), NITKU (business location ID) and mobile numbers. Available for Python, JavaScript/TypeScript, PHP and Go.
 
 [Bahasa Indonesia](README.md) (full documentation)
 
@@ -18,10 +18,19 @@ nirnama scan logs/            # exit code 1 if anything is found
 nirnama mask app.log > safe.log
 ```
 
+| Language | Requires | Source | Example |
+|---|---|---|---|
+| Python | 3.10+ | [`src/`](src/nirnama) | `mask(text)` |
+| JavaScript/TypeScript | Node.js 20+ or a browser | [`js/`](js) | `mask(text)` |
+| PHP | 8.1+ | [`php/`](php) | `Nirnama::mask($text)` |
+| Go | 1.21+ | [`go/`](go) | `nirnama.Mask(text)` |
+
+All four must give identical results: CI runs them against the same [shared cases](spec/cases.json). The command line and Presidio support are Python only.
+
 - Uses region codes, birth dates and nearby words to tell a NIK from an order or tracking number.
 - Runs locally with no required dependencies. Reports hide the original values by default.
 - Ships a [Presidio](https://github.com/data-privacy-stack/presidio) recognizer: `nirnama.presidio.NirnamaRecognizer`.
-- `style="hash"` gives keyed HMAC-SHA256 pseudonyms. Unkeyed hashing is refused because NIKs can be brute-forced.
+- Keyed hashing gives HMAC-SHA256 pseudonyms. Unkeyed hashing is refused because NIKs can be brute-forced.
 
 **Limits:** scores are heuristics, not probabilities. A match does not prove that a number was issued. Names, addresses and landlines are not detected. Using nirnama does not by itself make a system compliant with Indonesian data protection law.
 

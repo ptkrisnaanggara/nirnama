@@ -74,84 +74,98 @@ _PHONE = re.compile(
 )
 
 
-def _labels(*words: str) -> re.Pattern[str]:
+def _labels(words: str) -> re.Pattern[str]:
     # Letters only as boundaries, so that "no_ktp", "nik=" and "NIK3171..." all match.
-    return re.compile(rf"(?<![A-Za-z])(?:{'|'.join(words)})(?![A-Za-z])", re.IGNORECASE)
+    return re.compile(rf"(?<![A-Za-z])(?:{words})(?![A-Za-z])", re.IGNORECASE | re.ASCII)
 
 
+# Shared with the other languages by scripts/sync_ports.py, so use only syntax that
+# RE2, PCRE and JavaScript also accept: no lookaround and no backreferences.
 _GAP = r"[ _.\-]*"
-_POSITIVE = {
-    Entity.NIK: _labels(
-        "e?NIK",
-        rf"(?:no(?:mor)?{_GAP})?(?:e{_GAP})?KTP",
-        "KTP(?:el)?",
-        "KITAS",
-        "KITAP",
-        rf"nomor{_GAP}induk{_GAP}kependudukan",
-        rf"kartu{_GAP}keluarga",
-        rf"national{_GAP}id(?:entity)?",
-        rf"id{_GAP}card",
+_POSITIVE_WORDS = {
+    Entity.NIK: "|".join(
+        (
+            "e?NIK",
+            rf"(?:no(?:mor)?{_GAP})?(?:e{_GAP})?KTP",
+            "KTP(?:el)?",
+            "KITAS",
+            "KITAP",
+            rf"nomor{_GAP}induk{_GAP}kependudukan",
+            rf"kartu{_GAP}keluarga",
+            rf"national{_GAP}id(?:entity)?",
+            rf"id{_GAP}card",
+        )
     ),
-    Entity.NPWP: _labels(
-        "NPWP(?:P?D)?",
-        rf"nomor{_GAP}pokok{_GAP}wajib{_GAP}pajak",
-        "TIN",
-        rf"tax{_GAP}id",
+    Entity.NPWP: "|".join(
+        (
+            "NPWP(?:P?D)?",
+            rf"nomor{_GAP}pokok{_GAP}wajib{_GAP}pajak",
+            "TIN",
+            rf"tax{_GAP}id",
+        )
     ),
-    Entity.NITKU: _labels(
-        "NITKU",
-        rf"nomor{_GAP}identitas{_GAP}tempat{_GAP}kegiatan{_GAP}usaha",
-        rf"id{_GAP}TKU",
+    Entity.NITKU: "|".join(
+        (
+            "NITKU",
+            rf"nomor{_GAP}identitas{_GAP}tempat{_GAP}kegiatan{_GAP}usaha",
+            rf"id{_GAP}TKU",
+        )
     ),
-    Entity.PHONE: _labels(
-        "HP",
-        "WA",
-        "whats?app",
-        "handphone",
-        "ponsel",
-        "seluler",
-        "telp?",
-        "tlp",
-        "telepon",
-        "telephone",
-        "phone",
-        "mobile",
-        "msisdn",
-        "gsm",
-        rf"no{_GAP}(?:HP|WA|telp?)",
-        r"(?:hubungi|kontak|contact|call|sms)",
+    Entity.PHONE: "|".join(
+        (
+            "HP",
+            "WA",
+            "whats?app",
+            "handphone",
+            "ponsel",
+            "seluler",
+            "telp?",
+            "tlp",
+            "telepon",
+            "telephone",
+            "phone",
+            "mobile",
+            "msisdn",
+            "gsm",
+            rf"no{_GAP}(?:HP|WA|telp?)",
+            r"(?:hubungi|kontak|contact|call|sms)",
+        )
     ),
 }
-_NEGATIVE = _labels(
-    "resi",
-    "awb",
-    "tracking",
-    "order",
-    "pesanan",
-    "invoice",
-    "inv",
-    "transaksi",
-    "trx",
-    "transaction",
-    "ref(?:erensi|erence)?",
-    "sku",
-    "imei",
-    "isbn",
-    "barcode",
-    "voucher",
-    "token",
-    rf"(?:nomor{_GAP}|no{_GAP})?seri",
-    rf"kartu{_GAP}(?:kredit|debit)",
-    rf"(?:credit|debit){_GAP}card",
-    "VA",
-    rf"virtual{_GAP}account",
-    "rek(?:ening)?",
-    "norek",
-    rf"faktur{_GAP}pajak",
-    "NSFP",
+_NEGATIVE_WORDS = "|".join(
+    (
+        "resi",
+        "awb",
+        "tracking",
+        "order",
+        "pesanan",
+        "invoice",
+        "inv",
+        "transaksi",
+        "trx",
+        "transaction",
+        "ref(?:erensi|erence)?",
+        "sku",
+        "imei",
+        "isbn",
+        "barcode",
+        "voucher",
+        "token",
+        rf"(?:nomor{_GAP}|no{_GAP})?seri",
+        rf"kartu{_GAP}(?:kredit|debit)",
+        rf"(?:credit|debit){_GAP}card",
+        "VA",
+        rf"virtual{_GAP}account",
+        "rek(?:ening)?",
+        "norek",
+        rf"faktur{_GAP}pajak",
+        "NSFP",
+    )
 )
+_POSITIVE = {entity: _labels(words) for entity, words in _POSITIVE_WORDS.items()}
+_NEGATIVE = _labels(_NEGATIVE_WORDS)
 _LONG_NUMBER = re.compile(r"[0-9](?:[ .\-]?[0-9]){7,}")
-_TRAILING_LABEL = re.compile(r"\s{0,2}[(\[]\s?")
+_TRAILING_LABEL = re.compile(r"[ \t\r\n]{0,2}[(\[][ \t\r\n]?")
 
 
 @dataclass(frozen=True)

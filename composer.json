@@ -1,0 +1,18 @@
+{
+    "name": "ptkrisnaanggara/nirnama",
+    "description": "Detect and mask Indonesian personal identifiers (NIK, NPWP, NITKU, mobile numbers).",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["pii", "indonesia", "nik", "npwp", "privacy", "uu-pdp", "data-masking"],
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Nirnama\\": "php/src/"
+        }
+    },
+    "scripts": {
+        "test": "@php php/tests/run.php"
+    }
+}

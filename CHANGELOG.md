@@ -11,3 +11,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 - `nirnama scan` and `nirnama mask` commands.
 - Presidio recognizer.
 - Synthetic benchmark with a plain-regex baseline.
+- JavaScript/TypeScript, PHP and Go ports, checked against shared cases generated from Python.

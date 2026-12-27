@@ -1,8 +1,8 @@
 # nirnama
 
-**Temukan dan samarkan NIK, NPWP, NITKU, dan nomor HP Indonesia di teks dan log.**
+**Temukan dan samarkan NIK, NPWP, NITKU, dan nomor HP Indonesia di teks dan log.** Tersedia untuk Python, JavaScript/TypeScript, PHP, dan Go.
 
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
+[![CI](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml/badge.svg)](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
 
 [English](README.en.md) · [Dasar aturan](docs/aturan.md) · [Kontribusi](CONTRIBUTING.md) · [Keamanan](SECURITY.md) · [Riwayat perubahan](CHANGELOG.md)
 
@@ -35,12 +35,16 @@ Orang pribadi penduduk Indonesia memakai NIK sebagai NPWP, sehingga nomor sepert
 
 ## Pasang
 
-Butuh Python 3.10 atau lebih baru. nirnama belum terbit di PyPI. Untuk sekarang, pasang dari folder sumber:
+nirnama belum terbit di PyPI, npm, atau Packagist. Untuk sekarang, pasang dari kode sumber:
 
-```console
-pip install .
-pip install ".[presidio]"   # dengan integrasi Presidio, Python 3.11+
-```
+| Bahasa | Butuh | Cara pasang |
+|---|---|---|
+| Python | 3.10+ | `pip install .` dari folder repo ini |
+| JavaScript/TypeScript | Node.js 20+ | `npm install /lokasi/nirnama/js` |
+| PHP | 8.1+ | Tambahkan repo ini sebagai repositori `vcs` di Composer, lalu `composer require ptkrisnaanggara/nirnama:dev-main` |
+| Go | 1.21+ | `go get github.com/ptkrisnaanggara/nirnama/go@main` |
+
+Tidak ada versi yang punya dependensi wajib. **Semua bahasa harus memberi hasil yang sama:** CI menguji keempatnya dengan [kasus yang sama](spec/cases.json), dengan Python sebagai acuan. Perintah terminal dan integrasi Presidio hanya ada di Python.
 
 ## Mulai cepat
 
@@ -58,7 +62,40 @@ for temuan in detect(teks):
     print(temuan.entity, temuan.start, temuan.end, temuan.score, temuan.reason)
 ```
 
-### Terminal
+### JavaScript dan TypeScript
+
+```js
+import { detect, mask } from 'nirnama';
+import { pseudonymize } from 'nirnama/node'; // khusus Node.js
+
+mask('NIK 3171011708450001'); // 'NIK [NIK]'
+mask('HP 0812-3456-7890', { style: 'partial' }); // 'HP ****-****-7890'
+pseudonymize('HP 0812-3456-7890', { key: process.env.NIRNAMA_KEY });
+```
+
+Modul utamanya tidak memakai API khusus Node.js, sehingga bisa dipakai di browser.
+
+### PHP
+
+```php
+use Nirnama\Nirnama;
+
+Nirnama::mask('NIK 3171011708450001'); // 'NIK [NIK]'
+Nirnama::mask('HP 0812-3456-7890', style: 'partial'); // 'HP ****-****-7890'
+Nirnama::detect($teks, entities: ['NIK'], minScore: 0.3);
+```
+
+### Go
+
+```go
+import nirnama "github.com/ptkrisnaanggara/nirnama/go"
+
+nirnama.Mask("NIK 3171011708450001")        // "NIK [NIK]"
+nirnama.MaskPartial("HP 0812-3456-7890")    // "HP ****-****-7890"
+nirnama.Detect(teks, nirnama.WithMinScore(0.3))
+```
+
+### Terminal (Python)
 
 ```console
 nirnama scan logs/                   # laporkan temuan
@@ -68,9 +105,9 @@ nirnama mask app.log > aman.log      # tulis salinan yang sudah disamarkan
 
 `scan` keluar dengan kode 0 jika bersih, 1 jika ada temuan, dan 2 jika gagal, sehingga bisa dipakai di CI.
 
-### Presidio
+### Presidio (Python)
 
-[Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer:
+[Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer. Pasang dengan `pip install ".[presidio]"` (Python 3.11+):
 
 ```python
 from presidio_analyzer import AnalyzerEngine
@@ -110,7 +147,7 @@ Setiap temuan punya skor 0–1. Skor ini aturan praktis, **bukan peluang statist
 | Sama, didahului "no resi" | 0,35 |
 | 15 digit tanpa tanda baca dan tanpa label | paling tinggi 0,35 |
 
-Batas bawaannya 0,5. Turunkan `min_score` ke sekitar 0,3 jika data yang lolos lebih merugikan daripada salah tangkap.
+Batas bawaannya 0,5. Turunkan batas skornya (`min_score`, `minScore`, atau `WithMinScore`) ke sekitar 0,3 jika data yang lolos lebih merugikan daripada salah tangkap.
 
 ## Batasan
 

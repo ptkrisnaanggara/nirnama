@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nirnama: samarkan data pribadi Indonesia</title>
+<meta name="description" content="Library gratis untuk menemukan dan menyamarkan NIK, KK, NPWP, NIP, BPJS, HP, email, dan rekening di teks dan log. Untuk Python, JavaScript, PHP, dan Go.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="canonical" href="https://ptkrisnaanggara.github.io/nirnama/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="nirnama: samarkan data pribadi Indonesia">
+<meta property="og:description" content="Temukan dan samarkan NIK, NPWP, HP, dan data pribadi lain di teks dan log. Python, JavaScript, PHP, dan Go.">
+<meta property="og:url" content="https://ptkrisnaanggara.github.io/nirnama/">
+<meta property="og:image" content="https://ptkrisnaanggara.github.io/nirnama/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23f7b6c4'/%3E%3Cpath d='M5 9h13v3H5zM5 21h9v3H5z' fill='%231a1216'/%3E%3Cpath d='M4 14h24v5H4z' fill='%231a1216'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Familjen;src:url(familjen-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;
+  --ink:#1a1216;--sheet:#fff;--copy:#ffe27a;--blue:#1c3faa;
+  --pink:light-dark(#f7b6c4,#4a1a2a);--on-pink:light-dark(#1a1216,#ffe3ea);
+  --page:light-dark(#fff,#1d1217);--text:light-dark(#1a1216,#f6e9ed);--rule:light-dark(#1a121633,#f6e9ed33);
+  --yellow:light-dark(#ffe27a,#4a3b0a);--on-yellow:light-dark(#1a1216,#fff3c7);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--page);color:var(--text);font:17px/1.55 Familjen,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;max-width:18ch;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.015em;max-width:24ch;text-wrap:balance}
+h3{font-size:20px;line-height:1.25}
+h2+p{margin-top:14px;max-width:62ch}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+code,pre,textarea,output{font-family:var(--mono)}
+pre{overflow-x:auto;margin:0}
+
+.top{background:var(--pink);color:var(--on-pink);padding-top:0}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;padding:14px 0}
+nav b{font-size:22px;margin-right:auto;letter-spacing:-.02em}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin:clamp(20px,3vw,44px) 0 clamp(24px,3vw,40px)}
+.lead p{font-size:19px;max-width:46ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:14px}
+.bar fieldset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:0;margin:0;padding:0}
+.bar legend{float:left;margin-right:4px}
+button,.pick span{font:inherit;font-size:16px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
+button:hover,.pick:hover span{background:#1a121614}
+.pick input{position:absolute;opacity:0}
+.pick input:checked+span,button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sheet{color:var(--ink);background:var(--sheet);display:flex;flex-direction:column;padding:18px 20px 20px;box-shadow:0 10px 0 -4px #1a121626;
+  --hole:radial-gradient(circle at 50% 0,#0000 5px,#000 5.5px) 0 0/20px 100% repeat-x;-webkit-mask:var(--hole);mask:var(--hole)}
+.sheet.copy{background:var(--copy)}
+.sheet label,.sheet h2{font:700 17px/1.4 Familjen,system-ui,sans-serif;letter-spacing:0;padding:6px 0 10px;border-bottom:1.5px solid var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;max-width:none}
+.sheet label span,.sheet h2 span{font-weight:400}
+textarea,output{display:block;width:100%;min-height:270px;font-size:16px;line-height:30px;border:0;margin:0;padding:8px 0 0;color:inherit;background:repeating-linear-gradient(#0000 0 29px,#1a121622 29px 30px) 0 8px local;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+textarea{resize:vertical;border-radius:0}
+mark{background:var(--ink);color:#fff;padding:3px 7px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.note{margin-top:22px;font-size:16px;max-width:80ch}
+
+.kinds{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 56px;margin-top:36px}
+.kinds h3{padding-bottom:10px;border-bottom:3px solid var(--text)}
+.kinds h3+p{padding:10px 0;font-size:16px}
+.kinds ul{list-style:none;padding:0}
+.kinds li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:11px 0;border-top:1px solid var(--rule)}
+.kinds code{font-size:15px;overflow-wrap:anywhere}
+.kinds section+section{margin-top:32px}
+
+.yellow{background:var(--yellow);color:var(--on-yellow)}
+.score{display:grid;gap:22px;margin-top:36px}
+.score div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 32px;align-items:center}
+.score code{font-size:16px;overflow-wrap:anywhere}
+.score i{display:flex;align-items:center;gap:12px;font-style:normal;font-size:28px;font-weight:700}
+.score i::before{content:"";height:38px;width:calc(var(--v)*78%);background:var(--on-yellow)}
+.score .low i::before{background:none;border:2px solid var(--on-yellow)}
+
+.blue{background:var(--blue);color:#fff}
+.blue :focus-visible{outline-color:var(--copy)}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:36px}
+.langs section{border-top:3px solid #fff;padding-top:14px}
+.langs h3 span{font-weight:400}
+.get{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;color:var(--ink);padding:4px 4px 4px 14px;margin:14px 0;border-radius:4px}
+.get code{font-size:15px;overflow-wrap:anywhere}
+.get button{flex:none;background:var(--copy);border-color:#0000}
+.langs pre{font-size:15px;line-height:1.65}
+.more{margin-top:40px;max-width:75ch}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:32px}
+.cols h3{border-top:3px solid var(--text);padding:14px 0 6px}
+.end{background:var(--pink);color:var(--on-pink)}
+.end .in{display:flex;flex-wrap:wrap;gap:28px 48px;justify-content:space-between;align-items:end}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--ink);color:#fff;border-radius:4px;font-weight:700;text-decoration:none}
+footer{padding:24px max(5vw,16px);font-size:16px}
+footer .in{display:flex;flex-wrap:wrap;gap:0 24px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:860px){.lead,.kinds,.langs,.cols{grid-template-columns:minmax(0,1fr)}.lead{align-items:start}}
+@media(max-width:620px){.sheets,.score div{grid-template-columns:minmax(0,1fr)}textarea,output{min-height:340px}nav a.opt{display:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <nav aria-label="Utama"><b>nirnama</b><a class="opt" href="#data">Jenis data</a><a class="opt" href="#pasang">Pasang</a><a class="opt" href="#batasan">Batasan</a><a href="https://github.com/ptkrisnaanggara/nirnama">GitHub</a></nav>
+  <div class="lead">
+    <h1>Samarkan data pribadi sebelum ikut tersebar</h1>
+    <p>nirnama menemukan NIK, NPWP, nomor HP, dan data pribadi Indonesia lainnya di log, ekspor data, dan prompt AI, lalu menggantinya. Gratis dan sumbernya terbuka.</p>
+  </div>
+  <div class="bar" id="controls" hidden>
+    <fieldset id="samples"><legend>Contoh</legend><button type="button" data-s="log" aria-pressed="true">Log server</button><button type="button" data-s="chat" aria-pressed="false">Chat pelanggan</button><button type="button" data-s="ai" aria-pressed="false">Prompt AI</button></fieldset>
+    <fieldset id="styles"><legend>Hasil</legend><label class="pick"><input type="radio" name="style" id="style-label" value="label" checked><span>Label</span></label><label class="pick"><input type="radio" name="style" id="style-partial" value="partial"><span>Sebagian</span></label></fieldset>
+  </div>
+  <div class="sheets">
+    <div class="sheet"><label for="source">Teks asli <span>Coba ubah isinya</span></label>
+<textarea id="source" spellcheck="false" autocomplete="off">10:02 login nik=3171011708450001 ok
+10:03 kirim OTP ke 0812-3456-7890
+10:05 NPWP 01.312.166.0-091.000 valid
+10:07 surel budi@contoh.id terverifikasi
+10:09 no resi 3171011708450001 dikirim</textarea></div>
+    <div class="sheet copy"><h2>Salinan tersamar <span id="count">4 data disamarkan</span></h2>
+<output id="result" for="source">10:02 login nik=<mark>NIK</mark> ok
+10:03 kirim OTP ke <mark>PHONE</mark>
+10:05 NPWP <mark>NPWP</mark> valid
+10:07 surel <mark>EMAIL</mark> terverifikasi
+10:09 no resi 3171011708450001 dikirim</output></div>
+  </div>
+  <p class="note">Demo ini memakai kode nirnama yang asli dan berjalan di browser Anda. Teksnya tidak dikirim ke mana pun. Semua nomor di halaman ini contoh buatan.</p>
+</div></header>
+
+<main>
+<section class="band" id="data"><div class="in">
+  <h2>Tiga belas jenis data yang dikenali</h2>
+  <div class="kinds">
+    <div><section><h3>Dikenali dari bentuk nomornya</h3><ul>
+      <li>NIK <code>3171011708450001</code></li>
+      <li>NPWP, 15 dan 16 digit <code>01.312.166.0-091.000</code></li>
+      <li>NITKU <code>0013121660091000000000</code></li>
+      <li>NIP PNS dan NI PPPK <code>198508172010011001</code></li>
+      <li>Nomor HP <code>+62 812 3456 7890</code></li>
+      <li>Email <code>budi@contoh.id</code></li>
+      <li>Kartu kredit dan debit <code>4111 1111 1111 1111</code></li>
+    </ul></section></div>
+    <div><section><h3>Perlu kata penanda di dekatnya</h3><ul>
+      <li>Kartu Keluarga <code>KK 3171010101200001</code></li>
+      <li>BPJS <code>BPJS 0001234567890</code></li>
+      <li>NISN <code>NISN 0061234567</code></li>
+      <li>Paspor <code>paspor X1234567</code></li>
+      <li>Rekening bank <code>rek BCA 1234567890</code></li>
+    </ul></section>
+    <section><h3>Mati secara bawaan</h3><ul>
+      <li>Alamat IPv4 <code>203.0.113.7</code></li>
+    </ul></section></div>
+  </div>
+</div></section>
+
+<section class="band yellow"><div class="in">
+  <h2>Nomor yang sama bisa berarti lain</h2>
+  <p>Enam belas digit belum tentu NIK. nirnama memeriksa kode wilayah dan tanggal lahir di dalamnya, lalu membaca kata di sekitarnya. Temuan dengan skor di bawah 0,5 dilewati, dan batas itu bisa Anda ubah.</p>
+  <div class="score">
+    <div><code>NIK 3171011708450001</code><i style="--v:.97">0,97</i></div>
+    <div><code>3171011708450001</code><i style="--v:.75">0,75</i></div>
+    <div class="low"><code>no resi 3171011708450001</code><i style="--v:.35">0,35</i></div>
+  </div>
+  <p class="note">Skor ini aturan praktis, bukan peluang statistik. Batang bergaris tepi berarti tidak disamarkan.</p>
+</div></section>
+
+<section class="band blue" id="pasang"><div class="in">
+  <h2>Pasang di bahasa yang Anda pakai</h2>
+  <p>Keempat versi diuji dengan kasus yang sama, dan tidak satu pun punya dependensi wajib.</p>
+  <div class="langs">
+    <section><h3>Python <span>3.10+</span></h3><div class="get"><code>pip install nirnama</code><button type="button">Salin</button></div>
+<pre tabindex="0">from nirnama import mask
+
+mask("NIK 3171011708450001")
+# 'NIK [NIK]'</pre></section>
+    <section><h3>JavaScript dan TypeScript <span>Node.js 20+</span></h3><div class="get"><code>npm install nirnama</code><button type="button">Salin</button></div>
+<pre tabindex="0">import { mask } from 'nirnama';
+
+mask('NIK 3171011708450001');
+// 'NIK [NIK]'</pre></section>
+    <section><h3>PHP <span>8.1+</span></h3><div class="get"><code>composer require ptkrisnaanggara/nirnama</code><button type="button">Salin</button></div>
+<pre tabindex="0">use Nirnama\Nirnama;
+
+Nirnama::mask('NIK 3171011708450001');
+// 'NIK [NIK]'</pre></section>
+    <section><h3>Go <span>1.21+</span></h3><div class="get"><code>go get github.com/ptkrisnaanggara/nirnama/go</code><button type="button">Salin</button></div>
+<pre tabindex="0">import nirnama "github.com/ptkrisnaanggara/nirnama/go"
+
+nirnama.Mask("NIK 3171011708450001")
+// "NIK [NIK]"</pre></section>
+  </div>
+  <p class="more">Versi Python juga punya perintah terminal, <code>nirnama scan</code> dan <code>nirnama mask</code>, serta integrasi Presidio. <code>scan</code> keluar dengan kode 1 jika ada temuan, jadi bisa dipasang di CI.</p>
+</div></section>
+
+<section class="band" id="batasan"><div class="in">
+  <h2>Yang perlu Anda tahu sebelum memakainya</h2>
+  <p>nirnama masih berstatus alfa. Uji dulu pada data Anda sendiri.</p>
+  <div class="cols">
+    <div><h3>Bisa ada yang lolos</h3><p>Nomor tanpa label atau tanda baca, misalnya NPWP di kolom CSV, bisa terlewat. Angka lain juga kadang ikut tertangkap.</p></div>
+    <div><h3>Nama dan alamat belum dikenali</h3><p>Telepon rumah, IPv6, dan teks di dalam gambar juga tidak dideteksi.</p></div>
+    <div><h3>Bukan jaminan patuh UU PDP</h3><p>nirnama alat bantu teknis. Struktur nomor yang benar juga tidak membuktikan nomor itu pernah diterbitkan.</p></div>
+  </div>
+</div></section>
+</main>
+
+<section class="band end"><div class="in">
+  <div><h2>Menemukan nomor yang terlewat?</h2><p>Kirim contohnya lewat issue di GitHub. Ganti dulu digitnya dengan angka buatan.</p></div>
+  <a class="go" href="https://github.com/ptkrisnaanggara/nirnama">Buka di GitHub</a>
+</div></section>
+<footer><div class="in"><span style="margin-right:auto;line-height:44px">Lisensi MIT</span><a href="https://github.com/ptkrisnaanggara/nirnama/blob/main/docs/aturan.md">Dasar aturan</a><a href="https://github.com/ptkrisnaanggara/nirnama/blob/main/SECURITY.md">Keamanan</a><a href="https://github.com/ptkrisnaanggara/nirnama/blob/main/README.en.md" lang="en">English</a></div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

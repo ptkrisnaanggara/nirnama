@@ -1,0 +1,142 @@
+# nirnama
+
+**Temukan dan samarkan NIK, NPWP, NITKU, dan nomor HP Indonesia di teks dan log.**
+
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
+
+[English](README.en.md) · [Dasar aturan](docs/aturan.md) · [Kontribusi](CONTRIBUTING.md) · [Keamanan](SECURITY.md) · [Riwayat perubahan](CHANGELOG.md)
+
+Data pribadi sering ikut tercatat di log, ekspor data, dan prompt AI. nirnama menemukannya dan menggantinya sebelum data itu berpindah tangan.
+
+```console
+$ echo "NIK 3171011708450001, HP 0812-3456-7890" | nirnama mask
+NIK [NIK], HP [PHONE]
+```
+
+Namanya gabungan *nir* (tanpa) dan *nama*. Semua nomor di dokumentasi ini adalah contoh buatan.
+
+## Kenapa nirnama
+
+- **Paham format Indonesia.** Kode wilayah, tanggal lahir, dan kata di sekitarnya membantu membedakan NIK dari nomor resi atau pesanan.
+- **Data tetap di komputer Anda.** nirnama tidak membuka koneksi jaringan, tidak mengirim telemetri, dan tidak punya dependensi wajib.
+- **Tidak ikut membocorkan.** Laporan menyembunyikan nilai asli, kecuali Anda memintanya.
+- **Aturannya bisa diperiksa.** Setiap aturan deteksi dicatat bersama sumber dan [tingkat kekuatannya](docs/aturan.md).
+
+## Yang dideteksi
+
+| Data | Kode | Contoh |
+|---|---|---|
+| Nomor Induk Kependudukan | `NIK` | `3171011708450001` |
+| Nomor Pokok Wajib Pajak, 15 dan 16 digit | `NPWP` | `01.312.166.0-091.000` |
+| Nomor Identitas Tempat Kegiatan Usaha | `NITKU` | `0013121660091000000000` |
+| Nomor HP | `PHONE` | `0812-3456-7890`, `+62 812 3456 7890` |
+
+Orang pribadi penduduk Indonesia memakai NIK sebagai NPWP, sehingga nomor seperti itu dilaporkan sebagai `NIK`.
+
+## Pasang
+
+Butuh Python 3.10 atau lebih baru. nirnama belum terbit di PyPI. Untuk sekarang, pasang dari folder sumber:
+
+```console
+pip install .
+pip install ".[presidio]"   # dengan integrasi Presidio, Python 3.11+
+```
+
+## Mulai cepat
+
+### Python
+
+```python
+from nirnama import detect, mask
+
+teks = "NPWP 01.312.166.0-091.000, WA +62 812 3456 7890"
+
+mask(teks)  # 'NPWP [NPWP], WA [PHONE]'
+mask(teks, style="partial")  # 'NPWP **.***.***.*-**1.000, WA +** *** **** 7890'
+
+for temuan in detect(teks):
+    print(temuan.entity, temuan.start, temuan.end, temuan.score, temuan.reason)
+```
+
+### Terminal
+
+```console
+nirnama scan logs/                   # laporkan temuan
+nirnama scan --format json app.log   # satu objek JSON per baris
+nirnama mask app.log > aman.log      # tulis salinan yang sudah disamarkan
+```
+
+`scan` keluar dengan kode 0 jika bersih, 1 jika ada temuan, dan 2 jika gagal, sehingga bisa dipakai di CI.
+
+### Presidio
+
+[Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer:
+
+```python
+from presidio_analyzer import AnalyzerEngine
+from nirnama.presidio import NirnamaRecognizer
+
+analyzer = AnalyzerEngine()
+analyzer.registry.add_recognizer(NirnamaRecognizer(supported_language="en"))
+analyzer.analyze("NIK 3171011708450001", language="en")
+```
+
+Nama entitasnya `ID_NIK`, `ID_NPWP`, `ID_NITKU`, dan `ID_MOBILE_PHONE`. `supported_language` harus sama dengan bahasa di `analyze`. Recognizer ini juga meneruskan temuan lemah (skor 0,3 ke atas); saring dengan `min_score` atau `score_threshold` milik Presidio.
+
+## Gaya penyamaran
+
+| Gaya | Hasil | Kapan dipakai |
+|---|---|---|
+| `label` (bawaan) | `[NIK]` | Pilihan paling aman; tidak ada digit yang tersisa |
+| `partial` | `************0001` | Petugas perlu mencocokkan empat digit terakhir |
+| `hash` | `[NIK:9f2c…]` | Perlu melacak orang yang sama tanpa melihat nomornya |
+
+`hash` memakai HMAC-SHA256 dan wajib diberi kunci rahasia minimal 16 byte, karena NIK tanpa kunci bisa ditebak satu per satu:
+
+```console
+NIRNAMA_KEY="$(cat kunci.txt)" nirnama mask --style hash app.log
+```
+
+Hasil `partial` dan `hash` masih bisa tergolong data pribadi.
+
+## Skor
+
+Setiap temuan punya skor 0–1. Skor ini aturan praktis, **bukan peluang statistik**.
+
+| Contoh | Skor |
+|---|---:|
+| Struktur NIK cocok sampai kecamatan, ada label | 0,97 |
+| Sama, tanpa label | 0,75 |
+| Sama, didahului "no resi" | 0,35 |
+| 15 digit tanpa tanda baca dan tanpa label | paling tinggi 0,35 |
+
+Batas bawaannya 0,5. Turunkan `min_score` ke sekitar 0,3 jika data yang lolos lebih merugikan daripada salah tangkap.
+
+## Batasan
+
+Baca bagian ini sebelum memakai nirnama di produksi.
+
+- **Bisa ada yang lolos.** NPWP tanpa tanda baca dan tanpa label, misalnya di kolom CSV, terlewat pada batas bawaan. NIK yang didahului kata seperti "resi" atau "order" sengaja dilewati.
+- **Cakupannya terbatas.** Nama, alamat, email, rekening, telepon rumah, dan teks dalam gambar tidak dideteksi.
+- **Bukan alat verifikasi.** Struktur yang benar tidak membuktikan sebuah nomor pernah diterbitkan.
+- **Bukan jaminan kepatuhan.** nirnama adalah alat bantu teknis. Memakainya tidak otomatis membuat sistem Anda patuh UU PDP.
+
+## Hasil pengujian
+
+Hasil `python benchmarks/run.py` pada 4.000 teks sintetis (seed 7):
+
+| Entitas | Presisi nirnama | Recall nirnama | Presisi regex biasa | Recall regex biasa |
+|---|---:|---:|---:|---:|
+| NIK | 99,9% | 100,0% | 37,7% | 85,5% |
+| NPWP | 100,0% | 86,0% | 66,0% | 84,4% |
+| HP | 99,9% | 100,0% | 51,3% | 56,0% |
+
+**Angka ini bukan akurasi di dunia nyata.** Teks ujinya dibuat oleh penulis aturan deteksinya, dan pembandingnya hanya regex sederhana. NITKU belum termasuk. Uji dulu pada data Anda sendiri.
+
+## Kontribusi
+
+Contoh teks yang terlewat atau salah tangkap paling membantu. **Jangan kirim data milik orang sungguhan.** Caranya ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisensi
+
+[MIT](LICENSE). Kode wilayah berasal dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT); lihat [NOTICE](NOTICE).

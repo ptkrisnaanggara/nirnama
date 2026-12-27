@@ -54,3 +54,30 @@ def test_hash_key_comes_from_the_environment() -> None:
     assert run("mask", "--style", "hash", NIRNAMA_KEY="").returncode == 2
     result = run("mask", "--style", "hash", stdin=b"HP 081234567890", NIRNAMA_KEY="k" * 32)
     assert result.returncode == 0 and result.stdout.startswith(b"HP [PHONE:")
+
+
+def test_entity_and_min_score_options() -> None:
+    text = b"NIK 3171011708450001 HP 081234567890 dari 203.0.113.7\n"
+    only = run("mask", "--entity", "PHONE", "--entity", "IP", stdin=text)
+    assert only.stdout == b"NIK 3171011708450001 HP [PHONE] dari [IP]\n"
+    weak = b"kode 3199011708450001"
+    assert run("scan", stdin=weak).returncode == 0
+    assert run("scan", "--min-score", "0.3", stdin=weak).returncode == 1
+    assert run("scan", "--min-score", "2", stdin=weak).returncode == 2
+    assert run("scan", "--entity", "KTP", stdin=weak).returncode == 2
+
+
+def test_mask_reads_a_file_without_changing_it(tmp_path: Path) -> None:
+    file = tmp_path / "a.log"
+    file.write_bytes(b"HP 0812-3456-7890\n")
+    assert run("mask", "--style", "partial", str(file)).stdout == b"HP ****-****-7890\n"
+    assert file.read_bytes() == b"HP 0812-3456-7890\n"
+    assert run("mask", str(tmp_path / "hilang")).returncode == 2
+
+
+def test_scan_skips_hidden_and_dependency_folders(tmp_path: Path) -> None:
+    for name in (".git", "node_modules", "logs"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "a.log").write_text("NIK 3171011708450001\n")
+    lines = run("scan", str(tmp_path)).stdout.splitlines()
+    assert len(lines) == 1 and b"logs" in lines[0]

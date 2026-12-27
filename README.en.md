@@ -2,6 +2,8 @@
 
 **Detect and mask Indonesian personal identifiers in text and logs:** national ID (NIK), family card (KK), tax ID (NPWP, NITKU), civil servant (NIP), student (NISN), social security (BPJS) and passport numbers, plus mobile numbers, emails, payment cards, bank accounts and IP addresses. Available for Python, JavaScript/TypeScript, PHP and Go.
 
+**[Try the demo in your browser](https://ptkrisnaanggara.github.io/nirnama/)** (page in Indonesian). Your text is not sent anywhere.
+
 [Bahasa Indonesia](README.md) (full documentation)
 
 The name joins Indonesian *nir* (without) and *nama* (name).

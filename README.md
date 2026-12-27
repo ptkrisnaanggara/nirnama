@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml/badge.svg)](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
 
+**[Coba demonya di browser](https://ptkrisnaanggara.github.io/nirnama/)**. Teks Anda tidak dikirim ke mana pun.
+
 [English](https://github.com/ptkrisnaanggara/nirnama/blob/main/README.en.md) · [Dasar aturan](https://github.com/ptkrisnaanggara/nirnama/blob/main/docs/aturan.md) · [Kontribusi](https://github.com/ptkrisnaanggara/nirnama/blob/main/CONTRIBUTING.md) · [Keamanan](https://github.com/ptkrisnaanggara/nirnama/blob/main/SECURITY.md) · [Riwayat perubahan](https://github.com/ptkrisnaanggara/nirnama/blob/main/CHANGELOG.md)
 
 Data pribadi sering ikut tercatat di log, ekspor data, dan prompt AI. nirnama menemukannya dan menggantinya sebelum data itu berpindah tangan.

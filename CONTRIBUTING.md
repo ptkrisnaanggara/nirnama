@@ -1,6 +1,6 @@
 # Berkontribusi
 
-**Jangan pernah mengirim NIK, NPWP, atau nomor HP milik orang sungguhan**, termasuk di issue. Ganti digitnya dengan angka buatan yang strukturnya sama.
+**Jangan pernah mengirim NIK, nomor HP, email, atau data lain milik orang sungguhan**, termasuk di issue. Ganti digitnya dengan angka buatan yang strukturnya sama.
 
 Kontribusi yang paling membantu: contoh teks yang terlewat atau salah tangkap, karena tolok ukur kami masih sintetis.
 

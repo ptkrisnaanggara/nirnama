@@ -34,6 +34,7 @@ type spec struct {
 	Cases []struct {
 		Text                 string
 		MinScore             float64 `json:"min_score"`
+		Entities             []Entity
 		Findings             []expected
 		Label, Partial, Hash string
 	}
@@ -55,9 +56,12 @@ func load(t *testing.T) spec {
 func TestSharedCases(t *testing.T) {
 	s := load(t)
 	for _, c := range s.Cases {
-		min := WithMinScore(c.MinScore)
+		options := []Option{WithMinScore(c.MinScore)}
+		if c.Entities != nil {
+			options = append(options, WithEntities(c.Entities...))
+		}
 		actual := []expected{}
-		for _, f := range Detect(c.Text, min) {
+		for _, f := range Detect(c.Text, options...) {
 			if c.Text[f.Start:f.End] != f.Value {
 				t.Errorf("wrong offsets in %q", c.Text)
 			}
@@ -66,11 +70,11 @@ func TestSharedCases(t *testing.T) {
 		if fmt.Sprint(actual) != fmt.Sprint(c.Findings) {
 			t.Errorf("%q:\n got %v\nwant %v", c.Text, actual, c.Findings)
 		}
-		hash, err := MaskHash(c.Text, []byte(s.HashKey), min)
+		hash, err := MaskHash(c.Text, []byte(s.HashKey), options...)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := [3]string{Mask(c.Text, min), MaskPartial(c.Text, min), hash}
+		got := [3]string{Mask(c.Text, options...), MaskPartial(c.Text, options...), hash}
 		if want := [3]string{c.Label, c.Partial, c.Hash}; got != want {
 			t.Errorf("%q:\n got %q\nwant %q", c.Text, got, want)
 		}
@@ -127,7 +131,7 @@ func TestOptionsAndInvalidUTF8(t *testing.T) {
 }
 
 func TestHostileInputStaysFast(t *testing.T) {
-	for _, unit := range []string{"8 1", "0812 ", "3171 ", "1", "+62", "01.312.", "NIK "} {
+	for _, unit := range []string{"8 1", "0812 ", "3171 ", "1", "+62", "01.312.", "NIK ", "a.", "a@", "a@b.", "1-"} {
 		started := time.Now()
 		Detect(strings.Repeat(unit, 60_000/len(unit)))
 		if elapsed := time.Since(started); elapsed > 5*time.Second {

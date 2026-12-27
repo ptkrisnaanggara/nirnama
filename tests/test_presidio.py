@@ -35,3 +35,10 @@ def test_analyzer_engine_end_to_end() -> None:
     }
     only = analyzer.analyze(text, language="id", entities=["ID_NIK"])
     assert [r.entity_type for r in only] == ["ID_NIK"]
+
+
+def test_ip_is_opt_in() -> None:
+    assert "IP_ADDRESS" not in NirnamaRecognizer().supported_entities
+    recognizer = NirnamaRecognizer(detect_entities=["IP"])
+    assert recognizer.supported_entities == ["IP_ADDRESS"]
+    assert [r.entity_type for r in recognizer.analyze("203.0.113.7", [])] == ["IP_ADDRESS"]

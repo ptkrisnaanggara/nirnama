@@ -1,7 +1,7 @@
 {
   "name": "nirnama",
-  "version": "0.1.0",
-  "description": "Detect and mask Indonesian personal identifiers (NIK, NPWP, NITKU, mobile numbers).",
+  "version": "0.2.0",
+  "description": "Detect and mask Indonesian personal identifiers (NIK, KK, NPWP, NIP, BPJS, phone, email and more).",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

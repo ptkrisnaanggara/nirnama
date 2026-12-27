@@ -13,7 +13,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from nirnama import detect, mask, parse_nik
+from nirnama import Entity, detect, mask, parse_nik
 from nirnama._regions import _PACKED
 from nirnama.detector import _NEGATIVE_WORDS, _POSITIVE_WORDS
 
@@ -81,13 +81,64 @@ TEXTS = [
     "NIK " + "é" * 43 + " 013121660091000",
     "NPWP " + "é" * 42 + " 013121660091000",
     "NPWP " + "👋" * 43 + " 013121660091000",
+    "No. KK: 3171010101200001",
+    "KK 3171015708450001",
+    "Kartu Keluarga 9999999999999999",
+    "198508172010011001",
+    "NIP. 19850817 201001 1 001",
+    "19850817\u00a0201001\u00a02\u00a0014",
+    "NI PPPK 199001012024212003",
+    "NIP 123456789012345678",
+    "order 198508172010011001",
+    "198508172010133001",
+    "192908172010011001",
+    "BPJS 0001234567890",
+    "BPJS Ketenagakerjaan: 12345678901",
+    "0001234567890",
+    "NISN 0061234567",
+    "NISN 006123456",
+    "Paspor X1234567",
+    "passport no AB123456, x",
+    "X1234567",
+    "tulis ke Budi.S+x@contoh.co.id.",
+    "b@contoh.id,sari@contoh.id;x@y",
+    "surel <a-b@sub-domain.contoh.id>",
+    "git@github.com:contoh/repo.git",
+    "logo@2x.png a@b.JPEG",
+    "usaha mandiri sejak 2010 omzet 1000000000",
+    "transfer ke bank mandiri 1234567890123",
+    "paket@1.2.3 @nama a@@b.co",
+    "4111 1111 1111 1111",
+    "4111111111111112",
+    "kartu kredit 4111111111111112",
+    "378282246310005",
+    "2221000000000009",
+    "3530111333300000",
+    "6200000000000005",
+    "kartu debit BCA 5105105105105100",
+    "order 4111111111111111",
+    "NIK 4111111111111111",
+    "transfer BCA 1234567890 a.n. Sari",
+    "rek BRI 1234-01-000123-50-1",
+    "rekening 0812345678",
+    "BCA 081234567890",
+    "BCA Rp 1000000000",
+    "BCA IDR.\u00a01000000000",
+    "BCA Rp\n1000000000",
+    "norek 3171011708450001",
+    "makasih kk 081234567890",
+    "dari 203.0.113.7 lewat 127.0.0.1, versi 1.2.3, bukan 999.1.1.1",
+    "10.0.0.1:8080 0.0.0.0 01.2.3.4 v1.2.3.4 1.2.3.4.5",
     "0812 " * 40,
     "8 1" * 40,
 ]
 PIECES = [
     "3171011708450001", "3201235208990002", "013121660091000", "0013121660091000",
     "01.312.166.0-091.000", "0013121660091000000000", "081234567890", "+62 812-3456-7890",
-    "62", "0", "8", "812", "3456", "7890", " ", " ", ".", ",", "-", "(", ")", "+", "\n", "\t",
+    "198508172010011001", "3171010101200001", "4111111111111111", "5105 1051 0510 5100",
+    "1234567890", "0001234567890", "12345678901", "X1234567", "budi@contoh.id", "203.0.113.7",
+    "KK ", "NIP ", "NISN ", "BPJS ", "paspor ", "BCA ", "rek", "kartu kredit ", "Rp", "@", "a",
+    "id", "62", "0", "8", "812", "3456", "7890", " ", " ", ".", ",", "-", "(", ")", "+", "\n", "\t",
     "NIK", "ktp ", "NPWP:", "nitku=", "HP ", "wa", "no", "_", "resi ", "order", "VA ", "ref",
     "\u00a0", "\u2011", "\u2013", "é", "👋", "x", "[", "]",
 ]  # fmt: skip
@@ -100,10 +151,13 @@ NIKS = [
 
 
 def case(text: str, min_score: float) -> dict[str, object]:
-    options = {"min_score": min_score}
+    # The low threshold also covers the entities that are off by default.
+    entities = None if min_score else [entity.value for entity in Entity]
+    options = {"min_score": min_score, "entities": entities}
     return {
         "text": text,
         "min_score": min_score,
+        "entities": entities,
         "findings": [
             {
                 "entity": f.entity.value,
@@ -147,7 +201,7 @@ def cases() -> str:
 
 def outputs() -> dict[str, str]:
     regions = " ".join(district + tail for district, tail in _PACKED.items())
-    labels = [(entity.value, words) for entity, words in _POSITIVE_WORDS.items()]
+    labels: list[tuple[str, str]] = [(e.value, words) for e, words in _POSITIVE_WORDS.items()]
     labels.append(("negative", _NEGATIVE_WORDS))
     if any("'" in words or "`" in words for _, words in labels):
         sys.exit("Label patterns must not contain quotes.")
@@ -160,13 +214,14 @@ def outputs() -> dict[str, str]:
     # A backslash is literal in a single-quoted PHP string unless it precedes ' or \.
     php += "".join(f"        '{name}' => '{words}',\n" for name, words in labels) + "    ];\n}\n"
     go = f"// {NOTE}\n\npackage nirnama\n\nconst packedRegions = `{regions}`\n\n"
-    go += "".join(f"const words{name.capitalize()} = `{words}`\n\n" for name, words in labels)
+    go += "var labelWords = []struct {\n\tentity Entity\n\twords  string\n}{\n"
+    go += "".join(f'\t{{"{name}", `{words}`}},\n' for name, words in labels) + "}\n"
 
     files = {
         "spec/cases.json": cases(),
         "js/src/rules.js": js,
         "php/src/Rules.php": php,
-        "go/rules.go": go.rstrip() + "\n",
+        "go/rules.go": go,
     }
     for name in ("LICENSE", "NOTICE"):
         text = (ROOT / name).read_text(encoding="utf-8")

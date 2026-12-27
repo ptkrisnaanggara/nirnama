@@ -1,4 +1,17 @@
-export type Entity = 'NIK' | 'NPWP' | 'NITKU' | 'PHONE';
+export type Entity =
+  | 'NIK'
+  | 'KK'
+  | 'NPWP'
+  | 'NITKU'
+  | 'NIP'
+  | 'NISN'
+  | 'BPJS'
+  | 'PASSPORT'
+  | 'PHONE'
+  | 'EMAIL'
+  | 'CARD'
+  | 'BANK_ACCOUNT'
+  | 'IP';
 
 export interface Finding {
   readonly entity: Entity;
@@ -15,13 +28,14 @@ export interface Finding {
 }
 
 export interface DetectOptions {
+  /** Default: all entities except `IP`. */
   entities?: Iterable<Entity>;
   /** Default 0.5. Lower it to about 0.3 when a miss costs more than a false alarm. */
   minScore?: number;
 }
 
 export interface MaskOptions extends DetectOptions {
-  /** `label` gives `[NIK]`; `partial` keeps the last four digits. Default `label`. */
+  /** `label` gives `[NIK]`; `partial` keeps the last four characters. Default `label`. */
   style?: 'label' | 'partial';
 }
 
@@ -36,6 +50,7 @@ export interface Nik {
 
 export const DEFAULT_MIN_SCORE: number;
 export const ENTITIES: readonly Entity[];
+export const DEFAULT_ENTITIES: readonly Entity[];
 
 export function detect(text: string, options?: DetectOptions): Finding[];
 export function mask(text: string, options?: MaskOptions): string;

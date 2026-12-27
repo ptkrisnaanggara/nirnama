@@ -1,6 +1,6 @@
 # nirnama
 
-Detect and mask Indonesian personal identifiers in text and logs: NIK, NPWP, NITKU and mobile numbers. No dependencies, no network access.
+Detect and mask Indonesian personal identifiers in text and logs: NIK, KK, NPWP, NITKU, NIP, NISN, BPJS, passport, mobile, email, payment card, bank account and (on request) IP addresses. No dependencies, no network access.
 
 ```js
 import { detect, mask } from 'nirnama';

@@ -95,7 +95,8 @@ final class Identifiers
         return preg_match('/^8[1-35-9][0-9]{7,10}$/D', (string) $number) === 1 ? '+62' . $number : null;
     }
 
-    private static function luhnValid(string $number): bool
+    /** Check a digit string with the Luhn (mod 10) algorithm. */
+    public static function luhnValid(string $number): bool
     {
         $total = 0;
         foreach (str_split(strrev($number)) as $index => $char) {

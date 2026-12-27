@@ -9,7 +9,7 @@ const spec = JSON.parse(readFileSync(new URL('../../spec/cases.json', import.met
 
 test('matches the shared cases', () => {
   for (const item of spec.cases) {
-    const options = { minScore: item.min_score };
+    const options = { minScore: item.min_score, entities: item.entities ?? undefined };
     const findings = detect(item.text, options);
     const actual = findings.map(({ entity, value, normalized, score, reason }) => ({
       entity, value, normalized, score, reason,
@@ -49,9 +49,9 @@ test('rejects bad options', () => {
 });
 
 test('stays fast on hostile input', () => {
-  for (const unit of ['8 1', '0812 ', '3171 ', '1', '+62', '01.312.', 'NIK ']) {
+  for (const unit of ['8 1', '0812 ', '3171 ', '1', '+62', '01.312.', 'NIK ', 'a.', 'a@', 'a@b.', '1-']) {
     const started = performance.now();
-    detect(unit.repeat(60_000 / unit.length));
+    detect(unit.repeat(Math.floor(60_000 / unit.length)));
     assert.ok(performance.now() - started < 5000, unit);
   }
 });

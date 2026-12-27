@@ -14,6 +14,18 @@ def test_partial_keeps_punctuation() -> None:
     assert mask(TEXT, style="partial") == "NIK ************0001, HP ****-****-7890."
 
 
+def test_partial_for_other_kinds() -> None:
+    assert mask("budi@contoh.id b@contoh.id", style="partial") == "b***@contoh.id ***@contoh.id"
+    assert mask("paspor X1234567", style="partial") == "paspor ****4567"
+    assert mask("203.0.113.7", style="partial", entities=["IP"]) == "203.0.*.*"
+
+
+def test_hash_ignores_letter_case() -> None:
+    assert mask("Budi@Contoh.id", style="hash", key=KEY) == mask(
+        "budi@contoh.id", style="hash", key=KEY
+    )
+
+
 def test_hash_is_stable_across_notations_and_depends_on_key() -> None:
     one = mask("HP 0812-3456-7890", style="hash", key=KEY)
     assert one == mask("HP +6281234567890", style="hash", key=KEY)

@@ -1,6 +1,6 @@
 # nirnama
 
-**Detect and mask Indonesian personal identifiers in text and logs:** NIK (national ID), NPWP (tax ID), NITKU (business location ID) and mobile numbers. Available for Python, JavaScript/TypeScript, PHP and Go.
+**Detect and mask Indonesian personal identifiers in text and logs:** national ID (NIK), family card (KK), tax ID (NPWP, NITKU), civil servant (NIP), student (NISN), social security (BPJS) and passport numbers, plus mobile numbers, emails, payment cards, bank accounts and IP addresses. Available for Python, JavaScript/TypeScript, PHP and Go.
 
 [Bahasa Indonesia](README.md) (full documentation)
 
@@ -28,10 +28,11 @@ nirnama mask app.log > safe.log
 All four must give identical results: CI runs them against the same [shared cases](spec/cases.json). The command line and Presidio support are Python only.
 
 - Uses region codes, birth dates and nearby words to tell a NIK from an order or tracking number.
+- KK, NISN, BPJS, passport and bank account numbers need a nearby label. IP addresses are reported only when requested through `entities`.
 - Runs locally with no required dependencies. Reports hide the original values by default.
 - Ships a [Presidio](https://github.com/data-privacy-stack/presidio) recognizer: `nirnama.presidio.NirnamaRecognizer`.
 - Keyed hashing gives HMAC-SHA256 pseudonyms. Unkeyed hashing is refused because NIKs can be brute-forced.
 
-**Limits:** scores are heuristics, not probabilities. A match does not prove that a number was issued. Names, addresses and landlines are not detected. Using nirnama does not by itself make a system compliant with Indonesian data protection law.
+**Limits:** scores are heuristics, not probabilities. A match does not prove that a number was issued. Names, addresses, landlines and IPv6 are not detected. Using nirnama does not by itself make a system compliant with Indonesian data protection law.
 
 License: [MIT](LICENSE).

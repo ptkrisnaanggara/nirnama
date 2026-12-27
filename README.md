@@ -1,6 +1,6 @@
 # nirnama
 
-**Temukan dan samarkan NIK, NPWP, NITKU, dan nomor HP Indonesia di teks dan log.** Tersedia untuk Python, JavaScript/TypeScript, PHP, dan Go.
+**Temukan dan samarkan NIK, KK, NPWP, NIP, nomor BPJS, HP, email, dan data pribadi Indonesia lainnya di teks dan log.** Tersedia untuk Python, JavaScript/TypeScript, PHP, dan Go.
 
 [![CI](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml/badge.svg)](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
 
@@ -30,8 +30,21 @@ Namanya gabungan *nir* (tanpa) dan *nama*. Semua nomor di dokumentasi ini adalah
 | Nomor Pokok Wajib Pajak, 15 dan 16 digit | `NPWP` | `01.312.166.0-091.000` |
 | Nomor Identitas Tempat Kegiatan Usaha | `NITKU` | `0013121660091000000000` |
 | Nomor HP | `PHONE` | `0812-3456-7890`, `+62 812 3456 7890` |
+| Email | `EMAIL` | `budi@contoh.id` |
+| NIP PNS dan NI PPPK | `NIP` | `198508172010011001` |
+| Kartu kredit dan debit | `CARD` | `4111 1111 1111 1111` |
+| Nomor Kartu Keluarga | `KK` * | `KK 3171010101200001` |
+| BPJS Kesehatan (13 digit) dan Ketenagakerjaan (11 digit) | `BPJS` * | `BPJS 0001234567890` |
+| Nomor Induk Siswa Nasional | `NISN` * | `NISN 0061234567` |
+| Paspor | `PASSPORT` * | `paspor X1234567` |
+| Rekening bank | `BANK_ACCOUNT` * | `rek BCA 1234567890` |
+| Alamat IPv4 | `IP` ** | `203.0.113.7` |
 
-Orang pribadi penduduk Indonesia memakai NIK sebagai NPWP, sehingga nomor seperti itu dilaporkan sebagai `NIK`.
+\* Hanya dikenali jika ada kata penanda di dekatnya, seperti "KK", "BPJS", atau "rek", karena bentuk nomornya terlalu umum.
+
+\** Mati secara bawaan karena log server penuh alamat IP. Pilih sendiri lewat `entities`, misalnya `detect(teks, entities=["IP"])`.
+
+Orang pribadi penduduk Indonesia memakai NIK sebagai NPWP, sehingga nomor seperti itu dilaporkan sebagai `NIK`. Nomor KK tanpa penanda juga bisa terlapor sebagai `NIK` karena susunannya mirip.
 
 ## Pasang
 
@@ -116,14 +129,14 @@ analyzer.registry.add_recognizer(NirnamaRecognizer(supported_language="en"))
 analyzer.analyze("NIK 3171011708450001", language="en")
 ```
 
-Nama entitasnya `ID_NIK`, `ID_NPWP`, `ID_NITKU`, dan `ID_MOBILE_PHONE`. `supported_language` harus sama dengan bahasa di `analyze`. Recognizer ini juga meneruskan temuan lemah (skor 0,3 ke atas); saring dengan `min_score` atau `score_threshold` milik Presidio.
+Nama entitas Indonesia berawalan `ID_`, misalnya `ID_NIK` dan `ID_MOBILE_PHONE`. Email, kartu, dan IP memakai nama milik Presidio: `EMAIL_ADDRESS`, `CREDIT_CARD`, dan `IP_ADDRESS`. Pilih datanya dengan `detect_entities`. `supported_language` harus sama dengan bahasa di `analyze`. Recognizer ini juga meneruskan temuan lemah (skor 0,3 ke atas); saring dengan `min_score` atau `score_threshold` milik Presidio.
 
 ## Gaya penyamaran
 
 | Gaya | Hasil | Kapan dipakai |
 |---|---|---|
 | `label` (bawaan) | `[NIK]` | Pilihan paling aman; tidak ada digit yang tersisa |
-| `partial` | `************0001` | Petugas perlu mencocokkan empat digit terakhir |
+| `partial` | `************0001`, `b***@contoh.id` | Petugas perlu mencocokkan empat karakter terakhir |
 | `hash` | `[NIK:9f2c…]` | Perlu melacak orang yang sama tanpa melihat nomornya |
 
 `hash` memakai HMAC-SHA256 dan wajib diberi kunci rahasia minimal 16 byte, karena NIK tanpa kunci bisa ditebak satu per satu:
@@ -152,7 +165,9 @@ Batas bawaannya 0,5. Turunkan batas skornya (`min_score`, `minScore`, atau `With
 Baca bagian ini sebelum memakai nirnama di produksi.
 
 - **Bisa ada yang lolos.** NPWP tanpa tanda baca dan tanpa label, misalnya di kolom CSV, terlewat pada batas bawaan. NIK yang didahului kata seperti "resi" atau "order" sengaja dilewati.
-- **Cakupannya terbatas.** Nama, alamat, email, rekening, telepon rumah, dan teks dalam gambar tidak dideteksi.
+- **Nomor tanpa penanda terlewat.** Rekening, BPJS, NISN, dan paspor di kolom CSV tanpa kata penanda di dekatnya tidak dikenali.
+- **Angka lain bisa ikut tertangkap.** Misalnya, nominal tanpa "Rp" setelah nama bank ("BRI total 2500000000") terbaca sebagai rekening.
+- **Cakupannya terbatas.** Nama, alamat, telepon rumah, IPv6, dan teks dalam gambar tidak dideteksi.
 - **Bukan alat verifikasi.** Struktur yang benar tidak membuktikan sebuah nomor pernah diterbitkan.
 - **Bukan jaminan kepatuhan.** nirnama adalah alat bantu teknis. Memakainya tidak otomatis membuat sistem Anda patuh UU PDP.
 
@@ -166,7 +181,7 @@ Hasil `python benchmarks/run.py` pada 4.000 teks sintetis (seed 7):
 | NPWP | 100,0% | 86,0% | 66,0% | 84,4% |
 | HP | 99,9% | 100,0% | 51,3% | 56,0% |
 
-**Angka ini bukan akurasi di dunia nyata.** Teks ujinya dibuat oleh penulis aturan deteksinya, dan pembandingnya hanya regex sederhana. NITKU belum termasuk. Uji dulu pada data Anda sendiri.
+**Angka ini bukan akurasi di dunia nyata.** Teks ujinya dibuat oleh penulis aturan deteksinya, dan pembandingnya hanya regex sederhana. Jenis data lainnya belum diukur. Uji dulu pada data Anda sendiri.
 
 ## Kontribusi
 

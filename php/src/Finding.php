@@ -8,7 +8,7 @@ namespace Nirnama;
 final class Finding implements \JsonSerializable
 {
     /**
-     * @param string $entity NIK, NPWP, NITKU or PHONE
+     * @param string $entity one of Nirnama::ENTITIES
      * @param int $start byte offset, as used by substr()
      * @param float $score heuristic confidence from 0 to 1, not a calibrated probability
      */
@@ -29,6 +29,9 @@ final class Finding implements \JsonSerializable
         $canonical = match ($this->entity) {
             'PHONE' => Identifiers::normalizeMobile($this->value),
             'NPWP' => Identifiers::normalizeNpwp($this->value),
+            'EMAIL' => strtolower($this->value),
+            'PASSPORT' => strtoupper($this->value),
+            'IP' => $this->value,
             default => null,
         };
 

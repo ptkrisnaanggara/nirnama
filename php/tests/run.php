@@ -32,10 +32,10 @@ $throws = static function (callable $call, string $about) use ($same): void {
 $json = (string) file_get_contents(__DIR__ . '/../../spec/cases.json');
 $spec = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
 foreach ($spec['cases'] as $case) {
-    ['text' => $text, 'min_score' => $min] = $case;
+    ['text' => $text, 'min_score' => $min, 'entities' => $only] = $case;
     $min = (float) $min;
     $actual = [];
-    foreach (Nirnama::detect($text, minScore: $min) as $f) {
+    foreach (Nirnama::detect($text, $only, $min) as $f) {
         $same($f->value, substr($text, $f->start, $f->end - $f->start), "offsets in $text");
         $actual[] = [
             'entity' => $f->entity, 'value' => $f->value, 'normalized' => $f->normalized(),
@@ -43,9 +43,9 @@ foreach ($spec['cases'] as $case) {
         ];
     }
     $same($case['findings'], $actual, "findings in $text");
-    $same($case['label'], Nirnama::mask($text, minScore: $min), "label in $text");
-    $same($case['partial'], Nirnama::mask($text, 'partial', minScore: $min), "partial in $text");
-    $same($case['hash'], Nirnama::mask($text, 'hash', $spec['hash_key'], minScore: $min), "hash in $text");
+    $same($case['label'], Nirnama::mask($text, entities: $only, minScore: $min), "label in $text");
+    $same($case['partial'], Nirnama::mask($text, 'partial', entities: $only, minScore: $min), "partial in $text");
+    $same($case['hash'], Nirnama::mask($text, 'hash', $spec['hash_key'], entities: $only, minScore: $min), "hash in $text");
 }
 foreach ($spec['niks'] as ['value' => $value, 'parsed' => $parsed]) {
     $nik = Identifiers::parseNik($value, new DateTimeImmutable($spec['today']));
@@ -60,7 +60,7 @@ $throws(static fn () => Nirnama::detect('x', minScore: 2.0), 'bad score');
 $throws(static fn () => Nirnama::detect('x', ['KTP']), 'bad entity');
 $throws(static fn () => Nirnama::mask('x', 'rot13'), 'bad style');
 $throws(static fn () => Nirnama::mask('x', 'hash', 'pendek'), 'weak key');
-foreach (['8 1', '0812 ', '3171 ', '1', '+62', '01.312.', 'NIK '] as $unit) {
+foreach (['8 1', '0812 ', '3171 ', '1', '+62', '01.312.', 'NIK ', 'a.', 'a@', 'a@b.', '1-'] as $unit) {
     $started = microtime(true);
     Nirnama::detect(str_repeat($unit, intdiv(60_000, strlen($unit))));
     $same(true, microtime(true) - $started < 5, "speed on $unit");

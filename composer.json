@@ -1,6 +1,6 @@
 {
     "name": "ptkrisnaanggara/nirnama",
-    "description": "Detect and mask Indonesian personal identifiers (NIK, NPWP, NITKU, mobile numbers).",
+    "description": "Detect and mask Indonesian personal identifiers (NIK, KK, NPWP, NIP, BPJS, phone, email and more).",
     "type": "library",
     "license": "MIT",
     "keywords": ["pii", "indonesia", "nik", "npwp", "privacy", "uu-pdp", "data-masking"],

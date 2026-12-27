@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="nirnama",
-        description="Detect and mask NIK, NPWP, NITKU and Indonesian mobile numbers.",
+        description="Detect and mask Indonesian personal identifiers.",
     )
     parser.add_argument("--version", action="version", version=f"nirnama {__version__}")
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
@@ -50,7 +50,7 @@ def _parser() -> argparse.ArgumentParser:
         "--entity",
         action="append",
         choices=[e.value for e in Entity],
-        help="repeat to allow several",
+        help="repeat to allow several; default: all except IP",
     )
     common.add_argument("--min-score", type=_score, default=DEFAULT_MIN_SCORE, metavar="0..1")
 
@@ -146,7 +146,7 @@ def _scan(args: argparse.Namespace) -> int:
 
 
 def _report(args: argparse.Namespace, path: str, line: int, finding: Finding) -> None:
-    value = finding.value if args.show_values else partial(finding.value)
+    value = finding.value if args.show_values else partial(finding)
     if args.format == "json":
         record = {
             "path": path,

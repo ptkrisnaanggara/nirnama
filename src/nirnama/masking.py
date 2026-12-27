@@ -26,7 +26,7 @@ def mask(
     Styles:
 
     - ``label``: ``[NIK]``. Keeps nothing. This is the default.
-    - ``partial``: hides all digits but the last four and keeps punctuation.
+    - ``partial``: keeps the last four digits, or the first letter and domain of an email.
     - ``hash``: ``[NIK:9f2c...]``, a keyed HMAC-SHA256 pseudonym. The same number
       always gets the same pseudonym for the same key, whatever its notation.
 
@@ -61,7 +61,7 @@ def apply(
 
 def _replacement(finding: Finding, style: Style, key: bytes | None) -> str:
     if style == "partial":
-        return partial(finding.value)
+        return partial(finding)
     if style == "hash":
         message = f"{finding.entity}:{finding.normalized}".encode()
         return (
@@ -70,12 +70,18 @@ def _replacement(finding: Finding, style: Style, key: bytes | None) -> str:
     return f"[{finding.entity}]"
 
 
-def partial(value: str, keep: int = 4) -> str:
-    """Hide every digit of ``value`` except the last ``keep``."""
-    hidden = sum(char.isdigit() for char in value) - keep
+def partial(finding: Finding) -> str:
+    """Hide most of a finding's value, but keep enough to recognize it."""
+    value = finding.value
+    if finding.entity is Entity.EMAIL:
+        name, domain = value.split("@")
+        return f"{name[0] if len(name) > 1 else ''}***@{domain}"
+    if finding.entity is Entity.IP:
+        return ".".join([*value.split(".")[:2], "*", "*"])
+    hidden = sum(char.isalnum() for char in value) - 4
     result = []
     for char in value:
-        if char.isdigit() and hidden > 0:
+        if char.isalnum() and hidden > 0:
             char, hidden = "*", hidden - 1
         result.append(char)
     return "".join(result)

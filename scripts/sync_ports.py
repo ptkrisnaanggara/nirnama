@@ -13,7 +13,15 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from nirnama import Entity, detect, mask, parse_nik
+from nirnama import (
+    Entity,
+    detect,
+    mask,
+    normalize_mobile,
+    normalize_npwp,
+    npwp_checksum_valid,
+    parse_nik,
+)
 from nirnama._regions import _PACKED
 from nirnama.detector import _NEGATIVE_WORDS, _POSITIVE_WORDS
 
@@ -131,6 +139,28 @@ TEXTS = [
     "10.0.0.1:8080 0.0.0.0 01.2.3.4 v1.2.3.4 1.2.3.4.5",
     "0812 " * 40,
     "8 1" * 40,
+    "resi 198508172010011001",
+    "NIP 123456789012345678",
+    "200002292020011001",
+    "190102292020011001",
+    "NI PPPK 199001012024212003",
+    "KK 3171015708450001",
+    "Kartu Keluarga 9999999999999999",
+    "resi 0013121660091000000000",
+    "no seri 01.312.166.0-091.000",
+    "NIK 081234567890",
+    "order +6281234567890",
+    "081234567890 (WA)",
+    "1234567890 (BCA)",
+    "5105105105105100 [kartu debit]",
+    "kartu kredit 378282246310005",
+    "BPJS 0001234567890",
+    "BPJS 1234567890",
+    "KPJ: 12345678901",
+    "NISN 0061234567",
+    "NISN 12345678901",
+    "NIK 3171011708450001 resi 3171011708450002",
+    "Budi@Contoh.ID",
 ]
 PIECES = [
     "3171011708450001", "3201235208990002", "013121660091000", "0013121660091000",
@@ -147,6 +177,14 @@ NIKS = [
     "3171012902000001", "3171012902230001", "3171013202450001", "3171017202450001",
     "3171010013450001", "3171011713450001", "3171011708450000", "3171-0117-0845-0001",
     "3171991708450001", "3199011708450001", "9901011708450001", "317101170845000",
+]  # fmt: skip
+
+NUMBERS = [
+    "081234567890", "+62 812-3456-7890", "6281234567890", "+62 (0)812 3456 7890", "81234567890",
+    "0812345678", "081234567", "0812345678901", "08123456789012", "0841234567", "0215551234",
+    "01.312.166.0-091.000", "013121660091000", "0013121660091000", "01.312.166.1-091.000",
+    "1013121660091000", "3171011708450001", "000000000000000", "0000000000000000",
+    "01312166009100", "00131216600910000", "", "bukan nomor",
 ]  # fmt: skip
 
 
@@ -186,6 +224,15 @@ def nik_case(value: str) -> dict[str, object]:
     return {"value": value, "parsed": parsed}
 
 
+def number_case(value: str) -> dict[str, object]:
+    return {
+        "value": value,
+        "mobile": normalize_mobile(value),
+        "npwp": normalize_npwp(value),
+        "npwp_checksum": npwp_checksum_valid(value),
+    }
+
+
 def cases() -> str:
     rng = random.Random(62)  # noqa: S311 - reproducible test data
     texts = TEXTS + ["".join(rng.choices(PIECES, k=rng.randint(2, 14))) for _ in range(600)]
@@ -194,6 +241,7 @@ def cases() -> str:
         "hash_key": KEY,
         "today": TODAY.isoformat(),
         "niks": [nik_case(value) for value in NIKS],
+        "numbers": [number_case(value) for value in NUMBERS],
         "cases": [case(text, score) for text in texts for score in (0.5, 0)],
     }
     return json.dumps(spec, ensure_ascii=True, indent=1) + "\n"

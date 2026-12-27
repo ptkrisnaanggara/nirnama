@@ -122,6 +122,146 @@
    "parsed": null
   }
  ],
+ "numbers": [
+  {
+   "value": "081234567890",
+   "mobile": "+6281234567890",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "+62 812-3456-7890",
+   "mobile": "+6281234567890",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "6281234567890",
+   "mobile": "+6281234567890",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "+62 (0)812 3456 7890",
+   "mobile": "+6281234567890",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "81234567890",
+   "mobile": "+6281234567890",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "0812345678",
+   "mobile": "+62812345678",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "081234567",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "0812345678901",
+   "mobile": "+62812345678901",
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "08123456789012",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "0841234567",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "0215551234",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "01.312.166.0-091.000",
+   "mobile": null,
+   "npwp": "0013121660091000",
+   "npwp_checksum": true
+  },
+  {
+   "value": "013121660091000",
+   "mobile": null,
+   "npwp": "0013121660091000",
+   "npwp_checksum": true
+  },
+  {
+   "value": "0013121660091000",
+   "mobile": null,
+   "npwp": "0013121660091000",
+   "npwp_checksum": true
+  },
+  {
+   "value": "01.312.166.1-091.000",
+   "mobile": null,
+   "npwp": "0013121661091000",
+   "npwp_checksum": false
+  },
+  {
+   "value": "1013121660091000",
+   "mobile": null,
+   "npwp": "1013121660091000",
+   "npwp_checksum": false
+  },
+  {
+   "value": "3171011708450001",
+   "mobile": null,
+   "npwp": "3171011708450001",
+   "npwp_checksum": false
+  },
+  {
+   "value": "000000000000000",
+   "mobile": null,
+   "npwp": "0000000000000000",
+   "npwp_checksum": false
+  },
+  {
+   "value": "0000000000000000",
+   "mobile": null,
+   "npwp": "0000000000000000",
+   "npwp_checksum": false
+  },
+  {
+   "value": "01312166009100",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "00131216600910000",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  },
+  {
+   "value": "bukan nomor",
+   "mobile": null,
+   "npwp": null,
+   "npwp_checksum": false
+  }
+ ],
  "cases": [
   {
    "text": "",
@@ -4999,6 +5139,997 @@
    "label": "8 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 1",
    "partial": "8 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 1",
    "hash": "8 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 1"
+  },
+  {
+   "text": "resi 198508172010011001",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "resi 198508172010011001",
+   "partial": "resi 198508172010011001",
+   "hash": "resi 198508172010011001"
+  },
+  {
+   "text": "resi 198508172010011001",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "198508172010011001",
+     "normalized": "198508172010011001",
+     "score": 0.4,
+     "reason": "valid birth and appointment dates, label suggests another number"
+    }
+   ],
+   "label": "resi [NIP]",
+   "partial": "resi **************1001",
+   "hash": "resi [NIP:5f48539c5913ffc6]"
+  },
+  {
+   "text": "NIP 123456789012345678",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "123456789012345678",
+     "normalized": "123456789012345678",
+     "score": 0.6,
+     "reason": "18 digits with a NIP label"
+    }
+   ],
+   "label": "NIP [NIP]",
+   "partial": "NIP **************5678",
+   "hash": "NIP [NIP:54b865588b4a49a5]"
+  },
+  {
+   "text": "NIP 123456789012345678",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "123456789012345678",
+     "normalized": "123456789012345678",
+     "score": 0.6,
+     "reason": "18 digits with a NIP label"
+    }
+   ],
+   "label": "NIP [NIP]",
+   "partial": "NIP **************5678",
+   "hash": "NIP [NIP:54b865588b4a49a5]"
+  },
+  {
+   "text": "200002292020011001",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "200002292020011001",
+     "normalized": "200002292020011001",
+     "score": 0.8,
+     "reason": "valid birth and appointment dates"
+    }
+   ],
+   "label": "[NIP]",
+   "partial": "**************1001",
+   "hash": "[NIP:ecc2dd85cdfbee6c]"
+  },
+  {
+   "text": "200002292020011001",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "200002292020011001",
+     "normalized": "200002292020011001",
+     "score": 0.8,
+     "reason": "valid birth and appointment dates"
+    }
+   ],
+   "label": "[NIP]",
+   "partial": "**************1001",
+   "hash": "[NIP:ecc2dd85cdfbee6c]"
+  },
+  {
+   "text": "190102292020011001",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "190102292020011001",
+   "partial": "190102292020011001",
+   "hash": "190102292020011001"
+  },
+  {
+   "text": "190102292020011001",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [],
+   "label": "190102292020011001",
+   "partial": "190102292020011001",
+   "hash": "190102292020011001"
+  },
+  {
+   "text": "NI PPPK 199001012024212003",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "199001012024212003",
+     "normalized": "199001012024212003",
+     "score": 0.97,
+     "reason": "valid birth and appointment dates, label nearby"
+    }
+   ],
+   "label": "NI PPPK [NIP]",
+   "partial": "NI PPPK **************2003",
+   "hash": "NI PPPK [NIP:4ff3bb87704769f5]"
+  },
+  {
+   "text": "NI PPPK 199001012024212003",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NIP",
+     "value": "199001012024212003",
+     "normalized": "199001012024212003",
+     "score": 0.97,
+     "reason": "valid birth and appointment dates, label nearby"
+    }
+   ],
+   "label": "NI PPPK [NIP]",
+   "partial": "NI PPPK **************2003",
+   "hash": "NI PPPK [NIP:4ff3bb87704769f5]"
+  },
+  {
+   "text": "KK 3171015708450001",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "KK",
+     "value": "3171015708450001",
+     "normalized": "3171015708450001",
+     "score": 0.55,
+     "reason": "label KK, but the structure is unusual"
+    }
+   ],
+   "label": "KK [KK]",
+   "partial": "KK ************0001",
+   "hash": "KK [KK:57955e4bffb89cdc]"
+  },
+  {
+   "text": "KK 3171015708450001",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "KK",
+     "value": "3171015708450001",
+     "normalized": "3171015708450001",
+     "score": 0.55,
+     "reason": "label KK, but the structure is unusual"
+    }
+   ],
+   "label": "KK [KK]",
+   "partial": "KK ************0001",
+   "hash": "KK [KK:57955e4bffb89cdc]"
+  },
+  {
+   "text": "Kartu Keluarga 9999999999999999",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "KK",
+     "value": "9999999999999999",
+     "normalized": "9999999999999999",
+     "score": 0.55,
+     "reason": "label KK, but the structure is unusual"
+    }
+   ],
+   "label": "Kartu Keluarga [KK]",
+   "partial": "Kartu Keluarga ************9999",
+   "hash": "Kartu Keluarga [KK:e194c48ce7557db2]"
+  },
+  {
+   "text": "Kartu Keluarga 9999999999999999",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "KK",
+     "value": "9999999999999999",
+     "normalized": "9999999999999999",
+     "score": 0.55,
+     "reason": "label KK, but the structure is unusual"
+    }
+   ],
+   "label": "Kartu Keluarga [KK]",
+   "partial": "Kartu Keluarga ************9999",
+   "hash": "Kartu Keluarga [KK:e194c48ce7557db2]"
+  },
+  {
+   "text": "resi 0013121660091000000000",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "resi 0013121660091000000000",
+   "partial": "resi 0013121660091000000000",
+   "hash": "resi 0013121660091000000000"
+  },
+  {
+   "text": "resi 0013121660091000000000",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NITKU",
+     "value": "0013121660091000000000",
+     "normalized": "0013121660091000000000",
+     "score": 0.15,
+     "reason": "22 digits starting with a plausible NPWP, label suggests another number"
+    }
+   ],
+   "label": "resi [NITKU]",
+   "partial": "resi ******************0000",
+   "hash": "resi [NITKU:3d812a7aff8d122d]"
+  },
+  {
+   "text": "no seri 01.312.166.0-091.000",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NPWP",
+     "value": "01.312.166.0-091.000",
+     "normalized": "0013121660091000",
+     "score": 0.55,
+     "reason": "NPWP punctuation, check digit matches, label suggests another number"
+    }
+   ],
+   "label": "no seri [NPWP]",
+   "partial": "no seri **.***.***.*-**1.000",
+   "hash": "no seri [NPWP:2713cd1e92bd26c2]"
+  },
+  {
+   "text": "no seri 01.312.166.0-091.000",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NPWP",
+     "value": "01.312.166.0-091.000",
+     "normalized": "0013121660091000",
+     "score": 0.55,
+     "reason": "NPWP punctuation, check digit matches, label suggests another number"
+    }
+   ],
+   "label": "no seri [NPWP]",
+   "partial": "no seri **.***.***.*-**1.000",
+   "hash": "no seri [NPWP:2713cd1e92bd26c2]"
+  },
+  {
+   "text": "NIK 081234567890",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "NIK 081234567890",
+   "partial": "NIK 081234567890",
+   "hash": "NIK 081234567890"
+  },
+  {
+   "text": "NIK 081234567890",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "PHONE",
+     "value": "081234567890",
+     "normalized": "+6281234567890",
+     "score": 0.35,
+     "reason": "08 mobile prefix, label suggests another number"
+    }
+   ],
+   "label": "NIK [PHONE]",
+   "partial": "NIK ********7890",
+   "hash": "NIK [PHONE:65b274766a0676ae]"
+  },
+  {
+   "text": "order +6281234567890",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "PHONE",
+     "value": "+6281234567890",
+     "normalized": "+6281234567890",
+     "score": 0.55,
+     "reason": "+62 mobile prefix, label suggests another number"
+    }
+   ],
+   "label": "order [PHONE]",
+   "partial": "order +*********7890",
+   "hash": "order [PHONE:65b274766a0676ae]"
+  },
+  {
+   "text": "order +6281234567890",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "PHONE",
+     "value": "+6281234567890",
+     "normalized": "+6281234567890",
+     "score": 0.55,
+     "reason": "+62 mobile prefix, label suggests another number"
+    }
+   ],
+   "label": "order [PHONE]",
+   "partial": "order +*********7890",
+   "hash": "order [PHONE:65b274766a0676ae]"
+  },
+  {
+   "text": "081234567890 (WA)",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "PHONE",
+     "value": "081234567890",
+     "normalized": "+6281234567890",
+     "score": 0.95,
+     "reason": "08 mobile prefix, label nearby"
+    }
+   ],
+   "label": "[PHONE] (WA)",
+   "partial": "********7890 (WA)",
+   "hash": "[PHONE:65b274766a0676ae] (WA)"
+  },
+  {
+   "text": "081234567890 (WA)",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "PHONE",
+     "value": "081234567890",
+     "normalized": "+6281234567890",
+     "score": 0.95,
+     "reason": "08 mobile prefix, label nearby"
+    }
+   ],
+   "label": "[PHONE] (WA)",
+   "partial": "********7890 (WA)",
+   "hash": "[PHONE:65b274766a0676ae] (WA)"
+  },
+  {
+   "text": "1234567890 (BCA)",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "BANK_ACCOUNT",
+     "value": "1234567890",
+     "normalized": "1234567890",
+     "score": 0.8,
+     "reason": "10-16 digits with a bank label"
+    }
+   ],
+   "label": "[BANK_ACCOUNT] (BCA)",
+   "partial": "******7890 (BCA)",
+   "hash": "[BANK_ACCOUNT:6a1672ee7b287ca2] (BCA)"
+  },
+  {
+   "text": "1234567890 (BCA)",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "BANK_ACCOUNT",
+     "value": "1234567890",
+     "normalized": "1234567890",
+     "score": 0.8,
+     "reason": "10-16 digits with a bank label"
+    }
+   ],
+   "label": "[BANK_ACCOUNT] (BCA)",
+   "partial": "******7890 (BCA)",
+   "hash": "[BANK_ACCOUNT:6a1672ee7b287ca2] (BCA)"
+  },
+  {
+   "text": "5105105105105100 [kartu debit]",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "CARD",
+     "value": "5105105105105100",
+     "normalized": "5105105105105100",
+     "score": 0.97,
+     "reason": "card checksum matches, label nearby"
+    }
+   ],
+   "label": "[CARD] [kartu debit]",
+   "partial": "************5100 [kartu debit]",
+   "hash": "[CARD:8cfbdd72ab61839f] [kartu debit]"
+  },
+  {
+   "text": "5105105105105100 [kartu debit]",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "CARD",
+     "value": "5105105105105100",
+     "normalized": "5105105105105100",
+     "score": 0.97,
+     "reason": "card checksum matches, label nearby"
+    }
+   ],
+   "label": "[CARD] [kartu debit]",
+   "partial": "************5100 [kartu debit]",
+   "hash": "[CARD:8cfbdd72ab61839f] [kartu debit]"
+  },
+  {
+   "text": "kartu kredit 378282246310005",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "CARD",
+     "value": "378282246310005",
+     "normalized": "378282246310005",
+     "score": 0.97,
+     "reason": "card checksum matches, label nearby"
+    }
+   ],
+   "label": "kartu kredit [CARD]",
+   "partial": "kartu kredit ***********0005",
+   "hash": "kartu kredit [CARD:62658f82fa71854e]"
+  },
+  {
+   "text": "kartu kredit 378282246310005",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "CARD",
+     "value": "378282246310005",
+     "normalized": "378282246310005",
+     "score": 0.97,
+     "reason": "card checksum matches, label nearby"
+    }
+   ],
+   "label": "kartu kredit [CARD]",
+   "partial": "kartu kredit ***********0005",
+   "hash": "kartu kredit [CARD:62658f82fa71854e]"
+  },
+  {
+   "text": "BPJS 0001234567890",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "BPJS",
+     "value": "0001234567890",
+     "normalized": "0001234567890",
+     "score": 0.85,
+     "reason": "13 digits with a BPJS label"
+    }
+   ],
+   "label": "BPJS [BPJS]",
+   "partial": "BPJS *********7890",
+   "hash": "BPJS [BPJS:cb488393cabfa8d6]"
+  },
+  {
+   "text": "BPJS 0001234567890",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "BPJS",
+     "value": "0001234567890",
+     "normalized": "0001234567890",
+     "score": 0.85,
+     "reason": "13 digits with a BPJS label"
+    }
+   ],
+   "label": "BPJS [BPJS]",
+   "partial": "BPJS *********7890",
+   "hash": "BPJS [BPJS:cb488393cabfa8d6]"
+  },
+  {
+   "text": "BPJS 1234567890",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "BPJS 1234567890",
+   "partial": "BPJS 1234567890",
+   "hash": "BPJS 1234567890"
+  },
+  {
+   "text": "BPJS 1234567890",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [],
+   "label": "BPJS 1234567890",
+   "partial": "BPJS 1234567890",
+   "hash": "BPJS 1234567890"
+  },
+  {
+   "text": "KPJ: 12345678901",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "BPJS",
+     "value": "12345678901",
+     "normalized": "12345678901",
+     "score": 0.85,
+     "reason": "11 digits with a BPJS label"
+    }
+   ],
+   "label": "KPJ: [BPJS]",
+   "partial": "KPJ: *******8901",
+   "hash": "KPJ: [BPJS:c99aa7fd6d60d7d9]"
+  },
+  {
+   "text": "KPJ: 12345678901",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "BPJS",
+     "value": "12345678901",
+     "normalized": "12345678901",
+     "score": 0.85,
+     "reason": "11 digits with a BPJS label"
+    }
+   ],
+   "label": "KPJ: [BPJS]",
+   "partial": "KPJ: *******8901",
+   "hash": "KPJ: [BPJS:c99aa7fd6d60d7d9]"
+  },
+  {
+   "text": "NISN 0061234567",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NISN",
+     "value": "0061234567",
+     "normalized": "0061234567",
+     "score": 0.85,
+     "reason": "10 digits with a NISN label"
+    }
+   ],
+   "label": "NISN [NISN]",
+   "partial": "NISN ******4567",
+   "hash": "NISN [NISN:14369cff873602b3]"
+  },
+  {
+   "text": "NISN 0061234567",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NISN",
+     "value": "0061234567",
+     "normalized": "0061234567",
+     "score": 0.85,
+     "reason": "10 digits with a NISN label"
+    }
+   ],
+   "label": "NISN [NISN]",
+   "partial": "NISN ******4567",
+   "hash": "NISN [NISN:14369cff873602b3]"
+  },
+  {
+   "text": "NISN 12345678901",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [],
+   "label": "NISN 12345678901",
+   "partial": "NISN 12345678901",
+   "hash": "NISN 12345678901"
+  },
+  {
+   "text": "NISN 12345678901",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [],
+   "label": "NISN 12345678901",
+   "partial": "NISN 12345678901",
+   "hash": "NISN 12345678901"
+  },
+  {
+   "text": "NIK 3171011708450001 resi 3171011708450002",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "NIK",
+     "value": "3171011708450001",
+     "normalized": "3171011708450001",
+     "score": 0.97,
+     "reason": "valid birth date, region match: subdistrict, label nearby"
+    }
+   ],
+   "label": "NIK [NIK] resi 3171011708450002",
+   "partial": "NIK ************0001 resi 3171011708450002",
+   "hash": "NIK [NIK:af8bc72eb775a059] resi 3171011708450002"
+  },
+  {
+   "text": "NIK 3171011708450001 resi 3171011708450002",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "NIK",
+     "value": "3171011708450001",
+     "normalized": "3171011708450001",
+     "score": 0.97,
+     "reason": "valid birth date, region match: subdistrict, label nearby"
+    },
+    {
+     "entity": "NIK",
+     "value": "3171011708450002",
+     "normalized": "3171011708450002",
+     "score": 0.35,
+     "reason": "valid birth date, region match: subdistrict, label suggests another number"
+    }
+   ],
+   "label": "NIK [NIK] resi [NIK]",
+   "partial": "NIK ************0001 resi ************0002",
+   "hash": "NIK [NIK:af8bc72eb775a059] resi [NIK:4d083be883118bb4]"
+  },
+  {
+   "text": "Budi@Contoh.ID",
+   "min_score": 0.5,
+   "entities": null,
+   "findings": [
+    {
+     "entity": "EMAIL",
+     "value": "Budi@Contoh.ID",
+     "normalized": "budi@contoh.id",
+     "score": 0.95,
+     "reason": "email address"
+    }
+   ],
+   "label": "[EMAIL]",
+   "partial": "B***@Contoh.ID",
+   "hash": "[EMAIL:a249d46706fefb94]"
+  },
+  {
+   "text": "Budi@Contoh.ID",
+   "min_score": 0,
+   "entities": [
+    "NIK",
+    "KK",
+    "NPWP",
+    "NITKU",
+    "NIP",
+    "NISN",
+    "BPJS",
+    "PASSPORT",
+    "PHONE",
+    "EMAIL",
+    "CARD",
+    "BANK_ACCOUNT",
+    "IP"
+   ],
+   "findings": [
+    {
+     "entity": "EMAIL",
+     "value": "Budi@Contoh.ID",
+     "normalized": "budi@contoh.id",
+     "score": 0.95,
+     "reason": "email address"
+    }
+   ],
+   "label": "[EMAIL]",
+   "partial": "B***@Contoh.ID",
+   "hash": "[EMAIL:a249d46706fefb94]"
   },
   {
    "text": "5105 1051 0510 5100[X123456762\u2011BCA 8124111111111111111x]5105 1051 0510 5100",

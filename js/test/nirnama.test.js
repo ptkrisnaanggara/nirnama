@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
-import { detect, mask, parseNik } from 'nirnama';
+import {
+  DEFAULT_ENTITIES, ENTITIES, detect, mask, normalizeMobile, normalizeNpwp, npwpChecksumValid,
+  parseNik, replace,
+} from 'nirnama';
 import { pseudonymize } from 'nirnama/node';
 
 const spec = JSON.parse(readFileSync(new URL('../../spec/cases.json', import.meta.url), 'utf8'));
@@ -34,6 +37,36 @@ test('parses NIKs like the reference', () => {
   }
 });
 
+test('normalizes numbers like the reference', () => {
+  for (const { value, mobile, npwp, npwp_checksum: checksum } of spec.numbers) {
+    assert.equal(normalizeMobile(value), mobile, value);
+    assert.equal(normalizeNpwp(value), npwp, value);
+    assert.equal(npwpChecksumValid(value), checksum, value);
+  }
+});
+
+test('filters entities and leaves IP off by default', () => {
+  const text = 'NIK 3171011708450001 dari 203.0.113.7';
+  assert.equal(mask(text), 'NIK [NIK] dari 203.0.113.7');
+  assert.equal(mask(text, { entities: ['IP'] }), 'NIK 3171011708450001 dari [IP]');
+  assert.equal(mask(text, { entities: [] }), text);
+  assert.deepEqual(ENTITIES.filter((entity) => !DEFAULT_ENTITIES.includes(entity)), ['IP']);
+});
+
+test('replaces findings with a custom function', () => {
+  const text = '👋 HP 081234567890, email budi@contoh.id.';
+  assert.equal(replace(text, (f) => `<${f.normalized}>`), '👋 HP <+6281234567890>, email <budi@contoh.id>.');
+  assert.equal(replace(text, () => '$&', { entities: ['PHONE'] }), '👋 HP $&, email budi@contoh.id.');
+});
+
+test('pseudonyms ignore notation and depend on the key', () => {
+  const key = spec.hash_key;
+  const one = pseudonymize('HP 0812-3456-7890', { key });
+  assert.equal(one, pseudonymize('HP +6281234567890', { key }));
+  assert.equal(one, pseudonymize('HP 0812-3456-7890', { key: Buffer.from(key) }));
+  assert.notEqual(one, pseudonymize('HP 0812-3456-7890', { key: `${key}2` }));
+});
+
 test('logging a finding does not leak the value', () => {
   const [finding] = detect('NIK 3171011708450001');
   assert.equal(finding.value, '3171011708450001');
@@ -43,6 +76,9 @@ test('logging a finding does not leak the value', () => {
 test('rejects bad options', () => {
   assert.throws(() => detect('x', { minScore: 2 }), RangeError);
   assert.throws(() => detect('x', { entities: ['KTP'] }), RangeError);
+  assert.throws(() => detect(null), TypeError);
+  assert.throws(() => detect('x', { minScore: NaN }), RangeError);
+  assert.throws(() => mask('x', { style: 'rot13' }), RangeError);
   assert.throws(() => mask('x', { style: 'hash' }), /nirnama\/node/);
   assert.throws(() => pseudonymize('x', { key: 'pendek' }), RangeError);
   assert.throws(() => pseudonymize('x'), RangeError);

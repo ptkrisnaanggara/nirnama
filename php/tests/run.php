@@ -51,12 +51,28 @@ foreach ($spec['niks'] as ['value' => $value, 'parsed' => $parsed]) {
     $nik = Identifiers::parseNik($value, new DateTimeImmutable($spec['today']));
     $same($parsed === null ? null : array_values($parsed), $nik === null ? null : array_values($nik), $value);
 }
+foreach ($spec['numbers'] as ['value' => $value, 'mobile' => $mobile, 'npwp' => $npwp, 'npwp_checksum' => $checksum]) {
+    $same($mobile, Identifiers::normalizeMobile($value), "mobile form of $value");
+    $same($npwp, Identifiers::normalizeNpwp($value), "NPWP form of $value");
+    $same($checksum, Identifiers::npwpChecksumValid($value), "NPWP check digit of $value");
+}
+
+$text = 'NIK 3171011708450001 dari 203.0.113.7';
+$same('NIK [NIK] dari 203.0.113.7', Nirnama::mask($text), 'IP is off by default');
+$same('NIK 3171011708450001 dari [IP]', Nirnama::mask($text, entities: ['IP']), 'IP on request');
+$same($text, Nirnama::mask($text, entities: []), 'no entities');
+$hash = static fn (string $text, string $key): string => Nirnama::mask($text, 'hash', $key);
+$key = $spec['hash_key'];
+$same($hash('HP 0812-3456-7890', $key), $hash('HP +6281234567890', $key), 'hash ignores notation');
+$same(false, $hash('HP 081234567890', $key) === $hash('HP 081234567890', $key . '2'), 'hash depends on the key');
 
 [$finding] = Nirnama::detect('NIK 3171011708450001');
 $same(false, str_contains(print_r($finding, true) . json_encode($finding), '3171'), 'dumps hide the value');
 $same("\xFF NIK [NIK] \xC3", Nirnama::mask("\xFF NIK 3171011708450001 \xC3"), 'invalid UTF-8 is still scanned');
 $same([], Nirnama::detect('NIK 3171011708450001', ['PHONE']), 'entity filter');
 $throws(static fn () => Nirnama::detect('x', minScore: 2.0), 'bad score');
+$throws(static fn () => Nirnama::detect('x', minScore: NAN), 'NaN score');
+$throws(static fn () => Nirnama::mask('x', 'hash'), 'missing key');
 $throws(static fn () => Nirnama::detect('x', ['KTP']), 'bad entity');
 $throws(static fn () => Nirnama::mask('x', 'rot13'), 'bad style');
 $throws(static fn () => Nirnama::mask('x', 'hash', 'pendek'), 'weak key');

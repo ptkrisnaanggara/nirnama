@@ -31,6 +31,11 @@ type spec struct {
 			Serial      string
 		}
 	}
+	Numbers []struct {
+		Value        string
+		Mobile, NPWP *string
+		NPWPChecksum bool `json:"npwp_checksum"`
+	}
 	Cases []struct {
 		Text                 string
 		MinScore             float64 `json:"min_score"`
@@ -104,6 +109,69 @@ func TestParseNIK(t *testing.T) {
 		if want := fmt.Sprint(p.RegionCode, p.RegionMatch, p.BirthDate, p.Sex, p.Serial); got != want {
 			t.Errorf("%s: got %s, want %s", c.Value, got, want)
 		}
+	}
+}
+
+func TestSharedNumbers(t *testing.T) {
+	check := func(name, value, got string, ok bool, want *string) {
+		if ok != (want != nil) || (ok && got != *want) {
+			t.Errorf("%s(%q) = %q, %v", name, value, got, ok)
+		}
+	}
+	for _, c := range load(t).Numbers {
+		mobile, ok := NormalizeMobile(c.Value)
+		check("NormalizeMobile", c.Value, mobile, ok, c.Mobile)
+		npwp, ok := NormalizeNPWP(c.Value)
+		check("NormalizeNPWP", c.Value, npwp, ok, c.NPWP)
+		if got := NPWPChecksumValid(c.Value); got != c.NPWPChecksum {
+			t.Errorf("NPWPChecksumValid(%q) = %v", c.Value, got)
+		}
+	}
+}
+
+func TestEntityFilter(t *testing.T) {
+	text := "NIK 3171011708450001 dari 203.0.113.7"
+	if got := Mask(text); got != "NIK [NIK] dari 203.0.113.7" {
+		t.Error(got)
+	}
+	if got := Mask(text, WithEntities(IP)); got != "NIK 3171011708450001 dari [IP]" {
+		t.Error(got)
+	}
+	if got := Mask(text, WithEntities()); got != text {
+		t.Error(got)
+	}
+}
+
+func TestReplace(t *testing.T) {
+	normalized := func(f Finding) string { return "<" + f.Normalized() + ">" }
+	if got := Replace("👋 HP 081234567890, email budi@contoh.id.", normalized); got != "👋 HP <+6281234567890>, email <budi@contoh.id>." {
+		t.Error(got)
+	}
+}
+
+func TestHashIgnoresNotationAndDependsOnKey(t *testing.T) {
+	hash := func(text, key string) string {
+		t.Helper()
+		masked, err := MaskHash(text, []byte(key))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return masked
+	}
+	key := "kunci-contoh-hanya-untuk-tes"
+	one := hash("HP 0812-3456-7890", key)
+	if other := hash("HP +6281234567890", key); one != other {
+		t.Errorf("%s != %s", one, other)
+	}
+	if one == hash("HP 0812-3456-7890", key+"2") {
+		t.Error("the key does not change the pseudonym")
+	}
+}
+
+func TestParseNIKUsesToday(t *testing.T) {
+	info, ok := ParseNIK("3171-0157-0845-0001")
+	if !ok || !info.Female || info.BirthDate.Format(time.DateOnly) != "1945-08-17" {
+		t.Error(info, ok)
 	}
 }
 

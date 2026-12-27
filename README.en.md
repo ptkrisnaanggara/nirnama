@@ -13,17 +13,17 @@ mask("NIK 3171011708450001, HP 0812-3456-7890")  # 'NIK [NIK], HP [PHONE]'
 ```
 
 ```console
-pip install .                 # from a source checkout; not on PyPI yet
+pip install nirnama
 nirnama scan logs/            # exit code 1 if anything is found
 nirnama mask app.log > safe.log
 ```
 
-| Language | Requires | Source | Example |
+| Language | Requires | Install | Example |
 |---|---|---|---|
-| Python | 3.10+ | [`src/`](src/nirnama) | `mask(text)` |
-| JavaScript/TypeScript | Node.js 20+ or a browser | [`js/`](js) | `mask(text)` |
-| PHP | 8.1+ | [`php/`](php) | `Nirnama::mask($text)` |
-| Go | 1.21+ | [`go/`](go) | `nirnama.Mask(text)` |
+| Python | 3.10+ | `pip install nirnama` | `mask(text)` |
+| JavaScript/TypeScript | Node.js 20+ or a browser | `npm install nirnama` | `mask(text)` |
+| PHP | 8.1+ | `composer require ptkrisnaanggara/nirnama` | `Nirnama::mask($text)` |
+| Go | 1.21+ | `go get github.com/ptkrisnaanggara/nirnama/go` | `nirnama.Mask(text)` |
 
 All four must give identical results: CI runs them against the same [shared cases](spec/cases.json). The command line and Presidio support are Python only.
 

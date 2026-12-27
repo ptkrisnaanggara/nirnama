@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml/badge.svg)](https://github.com/ptkrisnaanggara/nirnama/actions/workflows/ci.yml) ![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-2ea44f) ![Status alfa](https://img.shields.io/badge/status-alfa-orange)
 
-[English](README.en.md) · [Dasar aturan](docs/aturan.md) · [Kontribusi](CONTRIBUTING.md) · [Keamanan](SECURITY.md) · [Riwayat perubahan](CHANGELOG.md)
+[English](https://github.com/ptkrisnaanggara/nirnama/blob/main/README.en.md) · [Dasar aturan](https://github.com/ptkrisnaanggara/nirnama/blob/main/docs/aturan.md) · [Kontribusi](https://github.com/ptkrisnaanggara/nirnama/blob/main/CONTRIBUTING.md) · [Keamanan](https://github.com/ptkrisnaanggara/nirnama/blob/main/SECURITY.md) · [Riwayat perubahan](https://github.com/ptkrisnaanggara/nirnama/blob/main/CHANGELOG.md)
 
 Data pribadi sering ikut tercatat di log, ekspor data, dan prompt AI. nirnama menemukannya dan menggantinya sebelum data itu berpindah tangan.
 
@@ -20,7 +20,7 @@ Namanya gabungan *nir* (tanpa) dan *nama*. Semua nomor di dokumentasi ini adalah
 - **Paham format Indonesia.** Kode wilayah, tanggal lahir, dan kata di sekitarnya membantu membedakan NIK dari nomor resi atau pesanan.
 - **Data tetap di komputer Anda.** nirnama tidak membuka koneksi jaringan, tidak mengirim telemetri, dan tidak punya dependensi wajib.
 - **Tidak ikut membocorkan.** Laporan menyembunyikan nilai asli, kecuali Anda memintanya.
-- **Aturannya bisa diperiksa.** Setiap aturan deteksi dicatat bersama sumber dan [tingkat kekuatannya](docs/aturan.md).
+- **Aturannya bisa diperiksa.** Setiap aturan deteksi dicatat bersama sumber dan [tingkat kekuatannya](https://github.com/ptkrisnaanggara/nirnama/blob/main/docs/aturan.md).
 
 ## Yang dideteksi
 
@@ -35,16 +35,14 @@ Orang pribadi penduduk Indonesia memakai NIK sebagai NPWP, sehingga nomor sepert
 
 ## Pasang
 
-nirnama belum terbit di PyPI, npm, atau Packagist. Untuk sekarang, pasang dari kode sumber:
-
 | Bahasa | Butuh | Cara pasang |
 |---|---|---|
-| Python | 3.10+ | `pip install .` dari folder repo ini |
-| JavaScript/TypeScript | Node.js 20+ | `npm install /lokasi/nirnama/js` |
-| PHP | 8.1+ | Tambahkan repo ini sebagai repositori `vcs` di Composer, lalu `composer require ptkrisnaanggara/nirnama:dev-main` |
-| Go | 1.21+ | `go get github.com/ptkrisnaanggara/nirnama/go@main` |
+| Python | 3.10+ | `pip install nirnama` |
+| JavaScript/TypeScript | Node.js 20+ | `npm install nirnama` |
+| PHP | 8.1+ | `composer require ptkrisnaanggara/nirnama` |
+| Go | 1.21+ | `go get github.com/ptkrisnaanggara/nirnama/go` |
 
-Tidak ada versi yang punya dependensi wajib. **Semua bahasa harus memberi hasil yang sama:** CI menguji keempatnya dengan [kasus yang sama](spec/cases.json), dengan Python sebagai acuan. Perintah terminal dan integrasi Presidio hanya ada di Python.
+Tidak ada versi yang punya dependensi wajib. **Semua bahasa harus memberi hasil yang sama:** CI menguji keempatnya dengan [kasus yang sama](https://github.com/ptkrisnaanggara/nirnama/blob/main/spec/cases.json), dengan Python sebagai acuan. Perintah terminal dan integrasi Presidio hanya ada di Python.
 
 ## Mulai cepat
 
@@ -107,7 +105,7 @@ nirnama mask app.log > aman.log      # tulis salinan yang sudah disamarkan
 
 ### Presidio (Python)
 
-[Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer. Pasang dengan `pip install ".[presidio]"` (Python 3.11+):
+[Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer. Pasang dengan `pip install "nirnama[presidio]"` (Python 3.11+):
 
 ```python
 from presidio_analyzer import AnalyzerEngine
@@ -172,8 +170,8 @@ Hasil `python benchmarks/run.py` pada 4.000 teks sintetis (seed 7):
 
 ## Kontribusi
 
-Contoh teks yang terlewat atau salah tangkap paling membantu. **Jangan kirim data milik orang sungguhan.** Caranya ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+Contoh teks yang terlewat atau salah tangkap paling membantu. **Jangan kirim data milik orang sungguhan.** Caranya ada di [CONTRIBUTING.md](https://github.com/ptkrisnaanggara/nirnama/blob/main/CONTRIBUTING.md).
 
 ## Lisensi
 
-[MIT](LICENSE). Kode wilayah berasal dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT); lihat [NOTICE](NOTICE).
+[MIT](https://github.com/ptkrisnaanggara/nirnama/blob/main/LICENSE). Kode wilayah berasal dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT); lihat [NOTICE](https://github.com/ptkrisnaanggara/nirnama/blob/main/NOTICE).

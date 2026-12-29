@@ -118,6 +118,8 @@ nirnama mask app.log > aman.log      # tulis salinan yang sudah disamarkan
 
 `scan` keluar dengan kode 0 jika bersih, 1 jika ada temuan, dan 2 jika gagal, sehingga bisa dipakai di CI.
 
+`scan` juga memeriksa nama file dan folder di dalam lokasi yang dipindai, termasuk untuk file biner seperti PDF yang isinya dilewati. Pada format JSON, temuan di nama file punya `line` dan `column` bernilai `null`. Nomor di nama file ikut disamarkan dalam laporan, kecuali dengan `--show-values`. `mask` hanya mengubah isi, bukan nama file.
+
 ### Presidio (Python)
 
 [Presidio](https://github.com/data-privacy-stack/presidio) adalah alat deteksi data pribadi yang banyak dipakai. nirnama menambahkan dukungan Indonesia lewat satu recognizer. Pasang dengan `pip install "nirnama[presidio]"` (Python 3.11+):

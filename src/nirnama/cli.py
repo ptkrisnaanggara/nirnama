@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TextIO, get_args
 
 from . import __version__
-from .detector import CONTEXT_CHARS, DEFAULT_MIN_SCORE, Entity, Finding, detect
+from .detector import CONTEXT_CHARS, DEFAULT_ENTITIES, DEFAULT_MIN_SCORE, Entity, Finding, detect
 from .masking import Style, apply, check_style, partial
 
 KEY_VARIABLE = "NIRNAMA_KEY"
@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 2
     except (OSError, ValueError) as error:
-        print(f"nirnama: {error}", file=sys.stderr)
+        print(f"nirnama: {_shown(args, str(error))}", file=sys.stderr)
         return 2
 
 
@@ -57,7 +57,9 @@ def _parser() -> argparse.ArgumentParser:
     scan = commands.add_parser(
         "scan", parents=[common], help="report identifiers; exits with 1 if any are found"
     )
-    scan.add_argument("paths", nargs="*", default=["-"], help="files or folders; - is stdin")
+    scan.add_argument(
+        "paths", nargs="*", default=["-"], help="files or folders, names included; - is stdin"
+    )
     scan.add_argument(
         "--format", choices=["text", "json"], default="text", help="json: one per line"
     )
@@ -120,13 +122,47 @@ def _mask(args: argparse.Namespace) -> int:
     return 0
 
 
+def _shown(args: argparse.Namespace, text: str) -> str:
+    """Mask a path or an error message, which can itself contain identifiers."""
+    if getattr(args, "show_values", False):
+        return text
+    # Mask at least what is masked by default, even if --entity asks for less.
+    entities = DEFAULT_ENTITIES | {Entity(item) for item in args.entity or ()}
+    min_score = min(args.min_score, DEFAULT_MIN_SCORE)
+    return apply(text, detect(text, entities=entities, min_score=min_score), style="partial")
+
+
+def _name_findings(
+    args: argparse.Namespace, path: str, root: str, seen: set[tuple[str, int]]
+) -> Iterator[tuple[str, Finding]]:
+    """Yield findings in file and folder names, each folder once.
+
+    The folders above the scanned path are the user's own choice and are left out.
+    """
+    inside = os.path.basename(path) if path == root else os.path.relpath(path, root)
+    first = len(path) - len(inside)
+    for finding in detect(path, entities=args.entity, min_score=args.min_score):
+        if finding.start < first:
+            continue
+        ends = (path.find(sep, finding.end) for sep in (os.sep, os.altsep) if sep)
+        name = path[: min((end for end in ends if end >= 0), default=len(path))]
+        if (name, finding.start) not in seen:
+            seen.add((name, finding.start))
+            yield name, finding
+
+
 def _scan(args: argparse.Namespace) -> int:
     count = 0
     failed = False
-    for path in _files(args.paths):
+    seen: set[tuple[str, int]] = set()
+    for path, root in _files(args.paths):
+        if path != "-":
+            for name, finding in _name_findings(args, path, root, seen):
+                count += 1
+                _report(args, name, None, finding)
         try:
             if path != "-" and _is_binary(path):
-                print(f"nirnama: skipped binary file {path}", file=sys.stderr)
+                print(f"nirnama: skipped binary file {_shown(args, path)}", file=sys.stderr)
                 continue
             stream = sys.stdin if path == "-" else _open(path)
             with stream:
@@ -139,19 +175,21 @@ def _scan(args: argparse.Namespace) -> int:
                         _report(args, path, number, finding)
         except OSError as error:
             failed = True
-            print(f"nirnama: {error}", file=sys.stderr)
+            print(f"nirnama: {_shown(args, str(error))}", file=sys.stderr)
     if args.format == "text":
         print(f"{count} finding(s)", file=sys.stderr)
     return 2 if failed else int(count > 0)
 
 
-def _report(args: argparse.Namespace, path: str, line: int, finding: Finding) -> None:
+def _report(args: argparse.Namespace, path: str, line: int | None, finding: Finding) -> None:
+    """Print one finding. ``line`` is None for a finding in the file name."""
+    path = _shown(args, path)
     value = finding.value if args.show_values else partial(finding)
     if args.format == "json":
         record = {
             "path": path,
             "line": line,
-            "column": finding.start + 1,
+            "column": None if line is None else finding.start + 1,
             "entity": finding.entity.value,
             "score": finding.score,
             "value": value,
@@ -159,16 +197,15 @@ def _report(args: argparse.Namespace, path: str, line: int, finding: Finding) ->
         }
         print(json.dumps(record))
     else:
-        print(
-            f"{path}:{line}:{finding.start + 1}: {finding.entity} {value} "
-            f"(score {finding.score:.2f}; {finding.reason})"
-        )
+        place = f"{path}:{line}:{finding.start + 1}:" if line else f"{path}: file name:"
+        print(f"{place} {finding.entity} {value} (score {finding.score:.2f}; {finding.reason})")
 
 
-def _files(paths: list[str]) -> Iterator[str]:
+def _files(paths: list[str]) -> Iterator[tuple[str, str]]:
+    """Yield every file with the argument it was found through."""
     for path in paths:
         if path == "-" or not os.path.isdir(path):
-            yield path
+            yield path, path
             continue
         for root, folders, names in os.walk(path):
             folders[:] = sorted(
@@ -177,7 +214,7 @@ def _files(paths: list[str]) -> Iterator[str]:
             for name in sorted(names):
                 full = Path(root, name)
                 if full.is_file():
-                    yield str(full)
+                    yield str(full), path
 
 
 def _is_binary(path: str) -> bool:

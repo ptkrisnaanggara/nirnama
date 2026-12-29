@@ -16,7 +16,7 @@ mask("NIK 3171011708450001, HP 0812-3456-7890")  # 'NIK [NIK], HP [PHONE]'
 
 ```console
 pip install nirnama
-nirnama scan logs/            # exit code 1 if anything is found
+nirnama scan logs/            # checks contents and file names; exit code 1 if anything is found
 nirnama mask app.log > safe.log
 ```
 

@@ -81,3 +81,64 @@ def test_scan_skips_hidden_and_dependency_folders(tmp_path: Path) -> None:
         (tmp_path / name / "a.log").write_text("NIK 3171011708450001\n")
     lines = run("scan", str(tmp_path)).stdout.splitlines()
     assert len(lines) == 1 and b"logs" in lines[0]
+
+
+def test_scan_checks_file_names(tmp_path: Path) -> None:
+    (tmp_path / "SPT_NIK_3171011708450001.txt").write_text("formulir\n")
+    result = run("scan", str(tmp_path))
+    assert result.returncode == 1
+    assert b"SPT_NIK_************0001.txt: file name: NIK ************0001" in result.stdout
+    assert b"3171011708450001" not in result.stdout + result.stderr
+    assert b"NIK_3171011708450001.txt" in run("scan", "--show-values", str(tmp_path)).stdout
+    record = json.loads(run("scan", "--format", "json", str(tmp_path)).stdout)
+    assert (record["entity"], record["line"], record["column"]) == ("NIK", None, None)
+
+
+def test_scan_checks_names_of_binary_files_and_folders(tmp_path: Path) -> None:
+    folder = tmp_path / "KTP 3171011708450001"
+    folder.mkdir()
+    (folder / "a.pdf").write_bytes(b"%PDF\0")
+    (folder / "NPWP_013121660091000.pdf").write_bytes(b"%PDF\0")
+    result = run("scan", str(tmp_path))
+    lines = result.stdout.splitlines()
+    assert result.returncode == 1
+    assert len(lines) == 2  # the folder is reported once, not once per file
+    for value in (b"3171011708450001", b"013121660091000"):
+        assert value not in result.stdout + result.stderr
+
+
+def test_masked_paths_do_not_depend_on_the_entity_option(tmp_path: Path) -> None:
+    file = tmp_path / "NIK 3171011708450001.log"
+    file.write_text("HP 081234567890\n")
+    result = run("scan", "--entity", "PHONE", str(file))
+    assert len(result.stdout.splitlines()) == 1
+    assert b"3171011708450001" not in result.stdout
+
+
+def test_folders_above_the_scanned_path_are_not_findings(tmp_path: Path) -> None:
+    folder = tmp_path / "NIK 3171011708450001" / "logs"
+    folder.mkdir(parents=True)
+    (folder / "a.log").write_text("bersih\n")
+    assert run("scan", str(folder)).returncode == 0
+    assert run("scan", str(folder / "a.log")).returncode == 0
+
+
+def test_errors_hide_identifiers_in_paths(tmp_path: Path) -> None:
+    missing = str(tmp_path / "NIK 3171011708450001.log")
+    for command in ("scan", "mask"):
+        result = run(command, missing)
+        assert result.returncode == 2
+        assert b"3171011708450001" not in result.stdout + result.stderr
+
+
+def test_scan_checks_the_start_of_a_name(tmp_path: Path) -> None:
+    (tmp_path / "3171011708450001.txt").write_text("formulir\n")
+    for path in (".", "./", str(tmp_path), f"{tmp_path}/", "3171011708450001.txt"):
+        result = subprocess.run(  # noqa: S603
+            [sys.executable, "-m", "nirnama", "scan", path],
+            capture_output=True,
+            cwd=tmp_path,
+            timeout=30,
+        )
+        assert result.returncode == 1, path
+        assert result.stdout.count(b"file name: NIK") == 1, path

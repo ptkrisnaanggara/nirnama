@@ -2,6 +2,22 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-29
+
+Command line only (Python). Detection rules are unchanged, so the JavaScript, PHP and Go code is the same as in 0.2.0.
+
+### Added
+
+- `nirnama scan` also checks file and folder names, including those of skipped binary files. In JSON output, `line` and `column` are `null` for these findings.
+
+### Changed
+
+- **`nirnama scan` can now exit with 1 because of a file name alone.**
+
+### Security
+
+- Reports and error messages no longer show identifiers that are part of a path. Before, `scan` printed the path as it was. Pass `--show-values` to `scan` to see full paths.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
